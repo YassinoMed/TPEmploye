@@ -27,6 +27,10 @@ playwright/.cache/
 .e2e-data/
 .auth/
 
+# Generated Playwright QA artifacts (videos, screenshots, reports)
+tests/e2e/test-artifacts/
+tests/e2e/browser-qa/report.json
+
 # .NET test and coverage artefacts (published as CI artifacts, never committed)
 TestResults/
 *.trx
