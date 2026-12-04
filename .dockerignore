@@ -22,6 +22,13 @@
 **/logs/
 **/*.log
 
+# Local secrets and internal documentation are never needed in a build context
+.env
+.env.local
+.env.*.local
+documentation/
+*.md
+
 # Local database and uploaded photos are recreated inside the containers.
 EmployeeManagement.Api/employee_management.db
 EmployeeManagement.Api/wwwroot/uploads/employees/*
