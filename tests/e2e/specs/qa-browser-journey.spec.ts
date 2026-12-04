@@ -32,8 +32,7 @@ import path from 'node:path';
  */
 
 test.use({
-  video: 'on',
-  videoSize: { width: 1280, height: 720 },
+  video: { mode: 'on', size: { width: 1280, height: 720 } },
   screenshot: 'only-on-failure',
 });
 

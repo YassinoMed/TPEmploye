@@ -21,7 +21,6 @@ fs.mkdirSync(qaOutboxDirectory, { recursive: true });
 process.env.E2E_OUTBOX_DIRECTORY = qaOutboxDirectory;
 
 const apiCommand = [
-  `ConnectionStrings__DefaultConnection="Data Source=${qaDatabase}"`,
   'dotnet run --project EmployeeManagement.Api/EmployeeManagement.Api.csproj',
   `--urls ${apiBaseUrl}`,
 ].join(' ');
@@ -40,8 +39,7 @@ export default defineConfig({
     baseURL: webBaseUrl,
     // Contexte frais (pas de session partagée) : le spec QA se connecte lui-même.
     storageState: { cookies: [], origins: [] },
-    video: 'on',
-    videoSize: { width: 1280, height: 720 },
+    video: { mode: 'on', size: { width: 1280, height: 720 } },
     screenshot: 'only-on-failure',
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
@@ -60,6 +58,7 @@ export default defineConfig({
       env: {
         ASPNETCORE_ENVIRONMENT: 'Testing',
         Email__OutboxDirectory: qaOutboxDirectory,
+        ConnectionStrings__DefaultConnection: `Data Source=${qaDatabase}`,
       },
       timeout: 240_000,
       stdout: 'pipe',

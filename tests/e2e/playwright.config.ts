@@ -31,7 +31,6 @@ fs.mkdirSync(e2eOutboxDirectory, { recursive: true });
 process.env.E2E_OUTBOX_DIRECTORY = e2eOutboxDirectory;
 
 const apiCommand = [
-  `ConnectionStrings__DefaultConnection="Data Source=${e2eDatabase}"`,
   'dotnet run --project EmployeeManagement.Api/EmployeeManagement.Api.csproj',
   `--urls ${apiBaseUrl}`,
 ].join(' ');
@@ -41,6 +40,11 @@ const authState = path.join(__dirname, '.auth', 'admin-state.json');
 
 export default defineConfig({
   testDir: './specs',
+  // The recorded QA journey is a standalone suite: it needs its own video
+  // artifacts and is run with `npx playwright test -c playwright.qa.config.ts`.
+  // Keeping it out of the default suite also keeps the E2E count at 31 and
+  // avoids recording a long video on every CI run.
+  testIgnore: /qa-browser-journey\.spec\.ts/,
   outputDir: './test-results',
   globalSetup: './global-setup.ts',
   timeout: 60_000,
@@ -85,6 +89,7 @@ export default defineConfig({
       env: {
         ASPNETCORE_ENVIRONMENT: 'Testing',
         Email__OutboxDirectory: e2eOutboxDirectory,
+        ConnectionStrings__DefaultConnection: `Data Source=${e2eDatabase}`,
       },
       timeout: 240_000,
       stdout: 'pipe',
