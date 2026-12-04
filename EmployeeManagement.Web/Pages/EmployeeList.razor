@@ -1,0 +1,191 @@
+@page "/EmployeeList"
+@attribute [Authorize]
+@inherits EmployeeListBase
+
+<PageTitle>Employee List</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@L_EmployeeList</h1>
+        <p class="text-muted mb-0">@L_ManageEmployees</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportEmployeesAsync(ExportFormats.Csv)">
+            <span class="oi oi-cloud-download me-1" aria-hidden="true"></span> @L_ExportCsv
+        </button>
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportEmployeesAsync(ExportFormats.Xlsx)">
+            <span class="oi oi-spreadsheet me-1" aria-hidden="true"></span> @L_ExportExcel
+        </button>
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportEmployeesAsync(ExportFormats.Pdf)">
+            <span class="oi oi-document me-1" aria-hidden="true"></span> @L_ExportPdf
+        </button>
+        <a href="editemployee" class="btn btn-primary">
+            <span class="oi oi-plus me-1" aria-hidden="true"></span> @L_AddEmployee
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @SuccessMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2" role="alert">
+        <span>@ErrorMessage</span>
+        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="LoadDataAsync">@L_Retry</button>
+    </div>
+}
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <label class="form-label visually-hidden">@L_Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><span class="oi oi-magnifying-glass" aria-hidden="true"></span></span>
+                    <input type="text" class="form-control" placeholder="@L_Search"
+                           value="@SearchInput" @oninput="OnSearchInput" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label visually-hidden">@L_FilterDepartment</label>
+                <select class="form-select" @onchange="OnDepartmentChanged" aria-label="@L_FilterDepartment">
+                    <option value="">-- @L_AllDepartments --</option>
+                    @foreach (var dept in Departments)
+                    {
+                        <option value="@dept.DepartmentId" selected="@(SelectedDepartmentId == dept.DepartmentId)">
+                            @dept.DepartmentName
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label visually-hidden">@L_SortBy</label>
+                <select class="form-select" aria-label="@L_SortBy"
+                        value="@($"{SortBy}:{SortDirection}")" @onchange="OnSortChanged">
+                    <option value="id:asc">@L_SortId</option>
+                    <option value="name:asc">@L_SortNameAsc</option>
+                    <option value="name:desc">@L_SortNameDesc</option>
+                    <option value="email:asc">@L_SortEmail</option>
+                    <option value="dateOfBirth:desc">@L_SortBirthDateDesc</option>
+                    <option value="department:asc">@L_SortDepartment</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label visually-hidden">@L_ItemsPerPage</label>
+                <select class="form-select" @onchange="OnPageSizeChanged" aria-label="@L_ItemsPerPage">
+                    @foreach (var size in new[] { 5, 10, 25, 50 })
+                    {
+                        <option value="@size" selected="@(PageSize == size)">@size @L_EmployeeCount</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-center">
+                <span class="text-muted small">@PagedEmployees.TotalCount @L_EmployeeCount</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (PagedEmployees.Items.Count == 0 && string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="card text-center py-5 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5">@L_NoEmployees</h2>
+            <p class="text-muted">@L_EmptyDirectory</p>
+            <a href="editemployee" class="btn btn-primary">@L_AddFirstEmployee</a>
+        </div>
+    </div>
+}
+else if (PagedEmployees.Items.Count > 0)
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @foreach (var employee in PagedEmployees.Items)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm employee-card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <img class="employee-avatar-circle flex-shrink-0"
+                                 src="@EmployeeService.ResolveThumbnailUrl(employee.PhotoThumbnailPath, employee.PhotoPath)"
+                                 onerror="this.onerror=null;this.src='images/avatar-default.svg';"
+                                 alt="@($"{employee.FirstName} {employee.LastName}")" />
+                            <h2 class="h5 mb-0 text-truncate">@employee.FirstName @employee.LastName</h2>
+                        </div>
+                        <span class="badge bg-info text-dark flex-shrink-0">
+                            @(employee.Department?.DepartmentName ?? $"Dept #{employee.DepartmentId}")
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1 text-truncate"><strong>@L_Email:</strong> @employee.Email</p>
+                        <p class="mb-1"><strong>@L_Gender:</strong> @employee.Gender</p>
+                        <p class="mb-0"><strong>@L_BirthDate:</strong> @employee.DateOfBirth.ToString("yyyy-MM-dd")</p>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="@($"EmployeeDetails/{employee.EmployeeId}")" class="btn btn-primary btn-sm" aria-label="@($"View details for {employee.FirstName} {employee.LastName}")">@L_View</a>
+                        <a href="@($"editemployee/{employee.EmployeeId}")" class="btn btn-outline-primary btn-sm" aria-label="@($"Edit {employee.FirstName} {employee.LastName}")">@L_Edit</a>
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                aria-label="@($"{L_MoveToTrash}: {employee.FirstName} {employee.LastName}")"
+                                @onclick="() => RequestDelete(employee)">
+                            @L_MoveToTrash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (PagedEmployees.TotalPages > 1)
+    {
+        <nav aria-label="Employee pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(PagedEmployees.HasPreviousPage ? null : "disabled")">
+                    <a class="page-link" href="#" @onclick:preventDefault="true" @onclick="() => OnPageChanged(PageNumber - 1)">@L_Previous</a>
+                </li>
+
+                @for (var i = 1; i <= PagedEmployees.TotalPages; i++)
+                {
+                    var pageNumber = i;
+                    <li class="page-item @(PageNumber == pageNumber ? "active" : null)">
+                        <a class="page-link" href="#" @onclick:preventDefault="true" @onclick="() => OnPageChanged(pageNumber)">@pageNumber</a>
+                    </li>
+                }
+
+                <li class="page-item @(PagedEmployees.HasNextPage ? null : "disabled")">
+                    <a class="page-link" href="#" @onclick:preventDefault="true" @onclick="() => OnPageChanged(PageNumber + 1)">@L_Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
+
+@if (EmployeePendingDelete != null)
+{
+    <ConfirmDialog IsVisible="true"
+                   Title="@L_ConfirmDeletion"
+                   CancelText="@L_Cancel"
+                   ConfirmText="@L_MoveToTrashConfirmation"
+                   BusyText="@L_Deleting"
+                   IsBusy="IsDeleting"
+                   OnCancel="CancelDelete"
+                   OnConfirm="ConfirmDeleteAsync">
+        <p class="mb-0">
+            @L_AreYouSure
+            <strong>@EmployeePendingDelete.FirstName @EmployeePendingDelete.LastName</strong>?
+        </p>
+        <p class="mt-2 mb-0 text-muted small">@L_TrashHint</p>
+    </ConfirmDialog>
+}

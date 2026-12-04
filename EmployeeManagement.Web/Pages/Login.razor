@@ -1,0 +1,203 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ILocalizationService Localizer
+@inject IConfiguration Configuration
+
+<PageTitle>@L_Login</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-4 col-lg-3">
+        <div class="card shadow-sm mt-5">
+            <div class="card-header bg-primary text-white">
+                <h2 class="h4 mb-0">@L_Login</h2>
+            </div>
+            <div class="card-body">
+                @if (_registrationSucceeded)
+                {
+                    <div class="alert alert-success" role="status">
+                        @L_AccountCreated
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @ErrorMessage
+                        @if (_emailNotVerified)
+                        {
+                            <div class="mt-2">
+                                <a href="verify-email" class="alert-link">@L_ResendVerification</a>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <EditForm Model="_loginRequest" OnValidSubmit="HandleLoginAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger mb-3" />
+
+                    <div class="mb-3">
+                        <label class="form-label" for="username">@L_Username</label>
+                        <InputText id="username" class="form-control" @bind-Value="_loginRequest.Username" />
+                        <ValidationMessage For="@(() => _loginRequest.Username)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="password">@L_Password</label>
+                        <InputText id="password" type="password" class="form-control" @bind-Value="_loginRequest.Password" />
+                        <ValidationMessage For="@(() => _loginRequest.Password)" />
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" disabled="@_isLoggingIn">
+                            @(_isLoggingIn ? L_SigningIn : L_SignIn)
+                        </button>
+                    </div>
+                </EditForm>
+
+                <div class="mt-3 text-center">
+                    <p class="mb-2">
+                        <a href="forgot-password" class="small">@L_ForgotPassword</a>
+                    </p>
+                    @if (_showDemoCredentials)
+                    {
+                        <p class="text-muted small mb-2">
+                            @L_DemoAccount:<br />
+                            <strong>@_demoUsername</strong> / <strong>@_demoPassword</strong>
+                        </p>
+                    }
+                    <a href="register" class="btn btn-outline-secondary btn-sm">@L_CreateAccount</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginRequest _loginRequest = new();
+    private string? ErrorMessage;
+    private bool _isLoggingIn;
+    private bool _registrationSucceeded;
+    private bool _emailNotVerified;
+
+    // Demonstration credentials are only displayed when the operator explicitly
+    // enables them (DemoCredentials:Enabled). Nothing is shown by default.
+    private bool _showDemoCredentials;
+    private string _demoUsername = string.Empty;
+    private string _demoPassword = string.Empty;
+
+    private string L_Login = "Login";
+    private string L_Username = "Username";
+    private string L_Password = "Password";
+    private string L_SignIn = "Sign In";
+    private string L_SigningIn = "Signing in...";
+    private string L_DemoAccount = "Demo account";
+    private string L_InvalidCredentials = "Invalid username or password.";
+    private string L_LoginFailedTemplate = "Login failed: {0}";
+    private string L_CreateAccount = "Create an account";
+    private string L_AccountCreated = "Your account was created. You can sign in now.";
+    private string L_ForgotPassword = "Forgot your password?";
+    private string L_EmailNotVerified = "Your email address is not verified. Check your inbox to activate your account.";
+    private string L_ResendVerification = "Resend the verification email";
+
+    protected override async Task OnInitializedAsync()
+    {
+        ReadDemoCredentials();
+
+        var strings = await Localizer.GetStrings(
+            "Login - PageTitle", "Username", "Password", "Sign In", "Signing in...",
+            "Demo account", "Invalid username or password.", "Login failed: {0}",
+            "Create an account", "Your account was created. You can sign in now.",
+            "Forgot your password?", "Your email address is not verified. Check your inbox to activate your account.",
+            "Resend the verification email");
+
+        L_Login = strings["Login - PageTitle"];
+        L_Username = strings["Username"];
+        L_Password = strings["Password"];
+        L_SignIn = strings["Sign In"];
+        L_SigningIn = strings["Signing in..."];
+        L_DemoAccount = strings["Demo account"];
+        L_InvalidCredentials = strings["Invalid username or password."];
+        L_LoginFailedTemplate = strings["Login failed: {0}"];
+        L_CreateAccount = strings["Create an account"];
+        L_AccountCreated = strings["Your account was created. You can sign in now."];
+        L_ForgotPassword = strings["Forgot your password?"];
+        L_EmailNotVerified = strings["Your email address is not verified. Check your inbox to activate your account."];
+        L_ResendVerification = strings["Resend the verification email"];
+
+        var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
+        if (!string.IsNullOrWhiteSpace(uri.Query))
+        {
+            foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var kv = pair.Split('=', 2);
+                if (kv.Length == 2 && kv[0] == "registered" && kv[1] == "1")
+                {
+                    _registrationSucceeded = true;
+                }
+            }
+        }
+    }
+
+    private void ReadDemoCredentials()
+    {
+        var demo = Configuration.GetSection("DemoCredentials");
+        var enabled = string.Equals(demo["Enabled"], "true", StringComparison.OrdinalIgnoreCase);
+        var username = demo["Username"]?.Trim() ?? string.Empty;
+        var password = demo["Password"] ?? string.Empty;
+
+        // The block stays hidden unless the operator turned the demonstration
+        // account on and provided both values.
+        _showDemoCredentials = enabled && username.Length > 0 && password.Length > 0;
+        _demoUsername = username;
+        _demoPassword = password;
+    }
+
+    private async Task HandleLoginAsync()
+    {
+        ErrorMessage = null;
+        _emailNotVerified = false;
+        _isLoggingIn = true;
+
+        try
+        {
+            var result = await AuthService.LoginAsync(_loginRequest.Username, _loginRequest.Password);
+
+            if (!result.Success)
+            {
+                if (result.EmailNotVerified)
+                {
+                    _emailNotVerified = true;
+                    ErrorMessage = L_EmailNotVerified;
+                }
+                else
+                {
+                    ErrorMessage = string.IsNullOrWhiteSpace(result.Error)
+                        ? L_InvalidCredentials
+                        : result.Error;
+                }
+
+                return;
+            }
+
+            // Notify Blazor that authentication state has changed.
+            if (AuthStateProvider is CustomAuthStateProvider customProvider)
+            {
+                customProvider.NotifyAuthenticationChanged();
+            }
+
+            NavigationManager.NavigateTo("/EmployeeList", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = string.Format(L_LoginFailedTemplate, ex.Message);
+        }
+        finally
+        {
+            _isLoggingIn = false;
+        }
+    }
+}

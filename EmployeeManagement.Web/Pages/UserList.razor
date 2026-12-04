@@ -1,0 +1,528 @@
+@page "/UserList"
+@attribute [Authorize(Roles = "Admin")]
+@inject IUsersService UsersService
+@inject IAuthService AuthService
+@inject ILocalizationService Localizer
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@L_UserManagement</h1>
+        <p class="text-muted mb-0">@L_ManageUsers</p>
+    </div>
+    <button type="button" class="btn btn-primary" @onclick="ToggleCreateForm">
+        <span class="oi oi-plus me-1" aria-hidden="true"></span> @L_AddUser
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @SuccessMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @ErrorMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (_showCreateForm)
+{
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-white">
+            <h2 class="h5 mb-0">@L_AddUser</h2>
+        </div>
+        <div class="card-body">
+            <EditForm Model="_createModel" OnValidSubmit="CreateUserAsync">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger mb-3" />
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="newUsername">@L_Username</label>
+                        <InputText id="newUsername" class="form-control" @bind-Value="_createModel.Username" />
+                        <ValidationMessage For="@(() => _createModel.Username)" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="newPassword">@L_Password</label>
+                        <InputText id="newPassword" type="password" class="form-control"
+                                   @bind-Value="_createModel.Password" autocomplete="new-password" />
+                        <ValidationMessage For="@(() => _createModel.Password)" />
+                        <div class="form-text">@L_PasswordHint</div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="newRole">@L_Role</label>
+                        <InputSelect id="newRole" class="form-select" @bind-Value="_createModel.Role">
+                            <option value="User">@L_RoleUser</option>
+                            <option value="Admin">@L_RoleAdmin</option>
+                        </InputSelect>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100" disabled="@_isSaving">
+                            @(_isSaving ? L_Saving : L_Create)
+                        </button>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <label class="form-label" for="userSearch">@L_Search</label>
+        <div class="input-group">
+            <span class="input-group-text"><span class="oi oi-magnifying-glass" aria-hidden="true"></span></span>
+            <input id="userSearch" type="text" class="form-control" placeholder="@L_Search"
+                   value="@_searchTerm" @oninput="OnSearchChanged" />
+        </div>
+    </div>
+</div>
+
+@if (_isLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (_users.Count == 0)
+{
+    <div class="alert alert-info" role="status">@L_NoUsers</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">@L_Username</th>
+                    <th scope="col">@L_Role</th>
+                    <th scope="col" class="text-end">@L_Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in FilteredUsers)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">
+                            @user.Username
+                            @if (user.Id == _currentUserId)
+                            {
+                                <span class="badge bg-secondary ms-2">@L_You</span>
+                            }
+                        </th>
+                        <td style="max-width: 220px;">
+                            <label class="visually-hidden" for="@($"role-{user.Id}")">
+                                @L_RoleFor @user.Username
+                            </label>
+                            <select id="@($"role-{user.Id}")" class="form-select form-select-sm"
+                                    value="@user.Role"
+                                    disabled="@(_isSaving || user.Id == _currentUserId)"
+                                    @onchange="(e) => UpdateRoleAsync(user, e)">
+                                <option value="User">@L_RoleUser</option>
+                                <option value="Admin">@L_RoleAdmin</option>
+                            </select>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                        aria-label="@($"{L_ResetPassword} {user.Username}")"
+                                        @onclick="() => ToggleResetPanel(user)">
+                                    @L_ResetPassword
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        aria-label="@($"{L_Delete} {user.Username}")"
+                                        disabled="@(user.Id == _currentUserId)"
+                                        @onclick="() => RequestDelete(user)">
+                                    @L_Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    @if (_resetUserId == user.Id)
+                    {
+                        <tr>
+                            <td colspan="3" class="bg-light">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="@($"reset-{user.Id}")">
+                                            @L_NewPassword
+                                        </label>
+                                        <input id="@($"reset-{user.Id}")" type="password" class="form-control"
+                                               value="@_resetPassword" @oninput="OnResetPasswordChanged"
+                                               autocomplete="new-password" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="@($"reset-confirm-{user.Id}")">
+                                            @L_ConfirmPassword
+                                        </label>
+                                        <input id="@($"reset-confirm-{user.Id}")" type="password" class="form-control"
+                                               value="@_resetConfirmPassword" @oninput="OnResetConfirmChanged"
+                                               autocomplete="new-password" />
+                                    </div>
+                                    <div class="col-md-4 d-flex gap-2">
+                                        <button type="button" class="btn btn-primary btn-sm"
+                                                disabled="@(_isSaving)"
+                                                @onclick="() => ResetPasswordAsync(user)">
+                                            @(_isSaving ? L_Saving : L_Save)
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                                @onclick="CancelReset">
+                                            @L_Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (_userPendingDelete != null)
+{
+    <ConfirmDialog IsVisible="true"
+                   Title="@L_ConfirmDeletion"
+                   CancelText="@L_Cancel"
+                   ConfirmText="@L_ConfirmDelete"
+                   BusyText="@L_Deleting"
+                   IsBusy="@_isSaving"
+                   OnCancel="CancelDelete"
+                   OnConfirm="DeleteUserAsync">
+        <p class="mb-0">
+            @L_AreYouSure
+            <strong>@_userPendingDelete.Username</strong>?
+        </p>
+    </ConfirmDialog>
+}
+
+@code {
+    private List<UserSummary> _users = new();
+    private readonly CreateUserModel _createModel = new();
+    private UserSummary? _userPendingDelete;
+    private int? _resetUserId;
+    private int? _currentUserId;
+    private string _resetPassword = string.Empty;
+    private string _resetConfirmPassword = string.Empty;
+    private string _searchTerm = string.Empty;
+    private bool _showCreateForm;
+    private bool _isLoading = true;
+    private bool _isSaving;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    private IEnumerable<UserSummary> FilteredUsers => string.IsNullOrWhiteSpace(_searchTerm)
+        ? _users
+        : _users.Where(u => u.Username.Contains(_searchTerm.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private string L_PageTitle = "User Management";
+    private string L_UserManagement = "User Management";
+    private string L_ManageUsers = "Create accounts, assign roles and reset passwords.";
+    private string L_AddUser = "Add user";
+    private string L_Create = "Create";
+    private string L_Username = "Username";
+    private string L_Password = "Password";
+    private string L_NewPassword = "New password";
+    private string L_ConfirmPassword = "Confirm password";
+    private string L_PasswordHint = "8-100 characters with at least one letter and one digit.";
+    private string L_Role = "Role";
+    private string L_RoleUser = "User";
+    private string L_RoleAdmin = "Admin";
+    private string L_RoleFor = "Role for";
+    private string L_Actions = "Actions";
+    private string L_Search = "Search users...";
+    private string L_Loading = "Loading users...";
+    private string L_NoUsers = "No users found.";
+    private string L_You = "You";
+    private string L_ResetPassword = "Reset password";
+    private string L_Save = "Save";
+    private string L_Saving = "Saving...";
+    private string L_Cancel = "Cancel";
+    private string L_Close = "Close";
+    private string L_Delete = "Delete";
+    private string L_Deleting = "Deleting...";
+    private string L_ConfirmDeletion = "Confirm Deletion";
+    private string L_ConfirmDelete = "Confirm Delete";
+    private string L_AreYouSure = "Are you sure you want to delete";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "User Management - PageTitle", "User Management",
+            "Create accounts, assign roles and reset passwords.", "Add user", "Create", "Username",
+            "Password", "New password", "Confirm password",
+            "8-100 characters with at least one letter and one digit.", "Role", "User", "Admin",
+            "Role for", "Actions", "Search users...", "Loading users...", "No users found.", "You",
+            "Reset password", "Save", "Saving...", "Cancel", "Close", "Delete", "Deleting...",
+            "Confirm Deletion", "Confirm Delete", "Are you sure you want to delete");
+
+        L_PageTitle = strings["User Management - PageTitle"];
+        L_UserManagement = strings["User Management"];
+        L_ManageUsers = strings["Create accounts, assign roles and reset passwords."];
+        L_AddUser = strings["Add user"];
+        L_Create = strings["Create"];
+        L_Username = strings["Username"];
+        L_Password = strings["Password"];
+        L_NewPassword = strings["New password"];
+        L_ConfirmPassword = strings["Confirm password"];
+        L_PasswordHint = strings["8-100 characters with at least one letter and one digit."];
+        L_Role = strings["Role"];
+        L_RoleUser = strings["User"];
+        L_RoleAdmin = strings["Admin"];
+        L_RoleFor = strings["Role for"];
+        L_Actions = strings["Actions"];
+        L_Search = strings["Search users..."];
+        L_Loading = strings["Loading users..."];
+        L_NoUsers = strings["No users found."];
+        L_You = strings["You"];
+        L_ResetPassword = strings["Reset password"];
+        L_Save = strings["Save"];
+        L_Saving = strings["Saving..."];
+        L_Cancel = strings["Cancel"];
+        L_Close = strings["Close"];
+        L_Delete = strings["Delete"];
+        L_Deleting = strings["Deleting..."];
+        L_ConfirmDeletion = strings["Confirm Deletion"];
+        L_ConfirmDelete = strings["Confirm Delete"];
+        L_AreYouSure = strings["Are you sure you want to delete"];
+
+        var username = await AuthService.GetUsernameAsync();
+        _currentUserId = _users.FirstOrDefault(u => u.Username == username)?.Id;
+
+        await LoadUsersAsync();
+    }
+
+    private async Task LoadUsersAsync()
+    {
+        _isLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            _users = await UsersService.GetUsersAsync();
+
+            var username = await AuthService.GetUsernameAsync();
+            _currentUserId = _users.FirstOrDefault(u => u.Username == username)?.Id;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to load users: {0}", ex.Message);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void ToggleCreateForm()
+    {
+        _showCreateForm = !_showCreateForm;
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        _searchTerm = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private async Task CreateUserAsync()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isSaving = true;
+
+        try
+        {
+            var (success, error) = await UsersService.CreateUserAsync(
+                _createModel.Username,
+                _createModel.Password,
+                _createModel.Role);
+
+            if (!success)
+            {
+                ErrorMessage = error ?? await Localizer.GetString("Failed to create user.");
+                return;
+            }
+
+            SuccessMessage = await Localizer.GetString("User '{0}' was created.", _createModel.Username);
+            _createModel.Username = string.Empty;
+            _createModel.Password = string.Empty;
+            _createModel.Role = "User";
+            _showCreateForm = false;
+
+            await LoadUsersAsync();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task UpdateRoleAsync(UserSummary user, ChangeEventArgs e)
+    {
+        var role = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(role) || role == user.Role)
+        {
+            return;
+        }
+
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isSaving = true;
+
+        try
+        {
+            var (success, error) = await UsersService.UpdateRoleAsync(user.Id, role);
+
+            if (!success)
+            {
+                ErrorMessage = error ?? await Localizer.GetString("Failed to update role.");
+                await LoadUsersAsync();
+                return;
+            }
+
+            user.Role = role;
+            SuccessMessage = await Localizer.GetString("Role updated for '{0}'.", user.Username);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void ToggleResetPanel(UserSummary user)
+    {
+        if (_resetUserId == user.Id)
+        {
+            CancelReset();
+            return;
+        }
+
+        _resetUserId = user.Id;
+        _resetPassword = string.Empty;
+        _resetConfirmPassword = string.Empty;
+    }
+
+    private void CancelReset()
+    {
+        _resetUserId = null;
+        _resetPassword = string.Empty;
+        _resetConfirmPassword = string.Empty;
+    }
+
+    private void OnResetPasswordChanged(ChangeEventArgs e)
+    {
+        _resetPassword = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void OnResetConfirmChanged(ChangeEventArgs e)
+    {
+        _resetConfirmPassword = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private async Task ResetPasswordAsync(UserSummary user)
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+
+        if (!string.Equals(_resetPassword, _resetConfirmPassword, StringComparison.Ordinal))
+        {
+            ErrorMessage = await Localizer.GetString("The passwords do not match.");
+            return;
+        }
+
+        _isSaving = true;
+
+        try
+        {
+            var (success, error) = await UsersService.ResetPasswordAsync(user.Id, _resetPassword);
+
+            if (!success)
+            {
+                ErrorMessage = error ?? await Localizer.GetString("Failed to reset password.");
+                return;
+            }
+
+            SuccessMessage = await Localizer.GetString("Password reset for '{0}'.", user.Username);
+            CancelReset();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void RequestDelete(UserSummary user)
+    {
+        _userPendingDelete = user;
+    }
+
+    private void CancelDelete()
+    {
+        _userPendingDelete = null;
+    }
+
+    private async Task DeleteUserAsync()
+    {
+        var target = _userPendingDelete;
+        if (target == null)
+        {
+            return;
+        }
+
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isSaving = true;
+
+        try
+        {
+            var (success, error) = await UsersService.DeleteUserAsync(target.Id);
+
+            if (!success)
+            {
+                ErrorMessage = error ?? await Localizer.GetString("Failed to delete user.");
+                _userPendingDelete = null;
+                return;
+            }
+
+            SuccessMessage = await Localizer.GetString("User '{0}' was deleted.", target.Username);
+            _userPendingDelete = null;
+
+            await LoadUsersAsync();
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void ClearMessages()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+    }
+
+    private sealed class CreateUserModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Username is required.")]
+        [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3,
+            ErrorMessage = "Username must be between 3 and 50 characters.")]
+        public string Username { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Password is required.")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 8,
+            ErrorMessage = "Password must be between 8 and 100 characters.")]
+        public string Password { get; set; } = string.Empty;
+
+        public string Role { get; set; } = "User";
+    }
+}

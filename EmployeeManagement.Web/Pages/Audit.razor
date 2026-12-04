@@ -1,0 +1,381 @@
+@page "/audit"
+@attribute [Authorize(Roles = "Admin")]
+@inject IAuditService AuditService
+@inject ILocalizationService Localizer
+@inject IJSRuntime JS
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">@L_AuditTrail</h1>
+        <p class="text-muted mb-0">@L_ManageAudit</p>
+    </div>
+    <button type="button" class="btn btn-outline-success" disabled="@_isExporting" @onclick="ExportAsync">
+        <span class="oi oi-cloud-download me-1" aria-hidden="true"></span>
+        @(_isExporting ? L_Exporting : L_Export)
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @ErrorMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @SuccessMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="auditEntityType" class="form-label">@L_EntityType</label>
+                <select id="auditEntityType" class="form-select" value="@_entityType" @onchange="OnEntityTypeChanged">
+                    <option value="">@L_AllEntityTypes</option>
+                    @foreach (var entityType in _filters.EntityTypes)
+                    {
+                        <option value="@entityType">@entityType</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="auditAction" class="form-label">@L_Action</label>
+                <select id="auditAction" class="form-select" value="@_action" @onchange="OnActionChanged">
+                    <option value="">@L_AllActions</option>
+                    @foreach (var action in _filters.Actions)
+                    {
+                        <option value="@action">@action</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="auditUser" class="form-label">@L_User</label>
+                <input id="auditUser" type="text" class="form-control" value="@_createdBy"
+                       @onchange="OnCreatedByChanged" />
+            </div>
+            <div class="col-md-2">
+                <label for="auditFrom" class="form-label">@L_FromDate</label>
+                <input id="auditFrom" type="date" class="form-control"
+                       value="@(_fromDate?.ToString("yyyy-MM-dd"))" @onchange="OnFromChanged" />
+            </div>
+            <div class="col-md-2">
+                <label for="auditTo" class="form-label">@L_ToDate</label>
+                <input id="auditTo" type="date" class="form-control"
+                       value="@(_toDate?.ToString("yyyy-MM-dd"))" @onchange="OnToChanged" />
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+            <button type="button" class="btn btn-primary" @onclick="ApplyFiltersAsync">@L_Apply</button>
+            <button type="button" class="btn btn-outline-secondary" @onclick="ClearFiltersAsync">@L_Clear</button>
+            <span class="text-muted small">@L_FilterHint</span>
+        </div>
+    </div>
+</div>
+
+@if (_isLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (_logs.Items.Count == 0)
+{
+    <div class="alert alert-info" role="status">@L_NoEntries</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">@L_Date</th>
+                    <th scope="col">@L_EntityType</th>
+                    <th scope="col">@L_EntityId</th>
+                    <th scope="col">@L_Action</th>
+                    <th scope="col">@L_User</th>
+                    <th scope="col">@L_Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in _logs.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@log.EntityType</td>
+                        <td>@log.EntityId</td>
+                        <td><span class="badge bg-secondary">@log.Action</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(log.CreatedBy) ? "-" : log.CreatedBy)</td>
+                        <td class="text-break">@log.Details</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="@L_Pagination" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="text-muted small">
+            @string.Format(L_Range, FirstShown, LastShown, _logs.TotalCount)
+        </span>
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    disabled="@(!_logs.HasPreviousPage)" @onclick="() => ChangePage(_logs.PageNumber - 1)">
+                @L_Previous
+            </button>
+            <span class="btn btn-outline-secondary btn-sm disabled">@_logs.PageNumber / @Math.Max(_logs.TotalPages, 1)</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+                    disabled="@(!_logs.HasNextPage)" @onclick="() => ChangePage(_logs.PageNumber + 1)">
+                @L_Next
+            </button>
+        </div>
+    </nav>
+}
+
+@code {
+    private PagedResult<AuditLog> _logs = new();
+    private AuditFilters _filters = new();
+    private bool _isLoading = true;
+    private bool _isExporting;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    private string _entityType = string.Empty;
+    private string _action = string.Empty;
+    private string _createdBy = string.Empty;
+    private DateTime? _fromDate;
+    private DateTime? _toDate;
+
+    private int FirstShown => _logs.TotalCount == 0 ? 0 : ((_logs.PageNumber - 1) * _logs.PageSize) + 1;
+    private int LastShown => Math.Min(_logs.PageNumber * _logs.PageSize, _logs.TotalCount);
+
+    private string L_PageTitle = "Audit Trail";
+    private string L_AuditTrail = "Audit Trail";
+    private string L_ManageAudit = "Review the history of every change recorded by the application.";
+    private string L_Loading = "Loading audit logs...";
+    private string L_NoEntries = "No audit entries found.";
+    private string L_EntityType = "Entity type";
+    private string L_EntityId = "Entity ID";
+    private string L_Action = "Action";
+    private string L_AllEntityTypes = "All entity types";
+    private string L_AllActions = "All actions";
+    private string L_User = "User";
+    private string L_Date = "Date";
+    private string L_Details = "Details";
+    private string L_FromDate = "From date";
+    private string L_ToDate = "To date";
+    private string L_Apply = "Apply";
+    private string L_Clear = "Clear";
+    private string L_FilterHint = "Filter by date, entity, action or user.";
+    private string L_Export = "Export audit log";
+    private string L_Exporting = "Exporting...";
+    private string L_Previous = "Previous";
+    private string L_Next = "Next";
+    private string L_Pagination = "Audit log pagination";
+    private string L_Range = "Showing {0} to {1} of {2}";
+    private string L_Close = "Close";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLocalizedStringsAsync();
+        await LoadFiltersAsync();
+        await LoadLogsAsync();
+    }
+
+    private async Task LoadLocalizedStringsAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Audit Trail - PageTitle", "Audit Trail",
+            "Review the history of every change recorded by the application.",
+            "Loading audit logs...", "No audit entries found.", "Entity type", "Entity ID",
+            "Action", "All entity types", "All actions", "User", "Date", "Details",
+            "From date", "To date", "Apply", "Clear",
+            "Filter by date, entity, action or user.", "Export audit log", "Exporting...",
+            "Previous", "Next", "Audit log pagination", "Showing {0} to {1} of {2}", "Close");
+
+        L_PageTitle = strings["Audit Trail - PageTitle"];
+        L_AuditTrail = strings["Audit Trail"];
+        L_ManageAudit = strings["Review the history of every change recorded by the application."];
+        L_Loading = strings["Loading audit logs..."];
+        L_NoEntries = strings["No audit entries found."];
+        L_EntityType = strings["Entity type"];
+        L_EntityId = strings["Entity ID"];
+        L_Action = strings["Action"];
+        L_AllEntityTypes = strings["All entity types"];
+        L_AllActions = strings["All actions"];
+        L_User = strings["User"];
+        L_Date = strings["Date"];
+        L_Details = strings["Details"];
+        L_FromDate = strings["From date"];
+        L_ToDate = strings["To date"];
+        L_Apply = strings["Apply"];
+        L_Clear = strings["Clear"];
+        L_FilterHint = strings["Filter by date, entity, action or user."];
+        L_Export = strings["Export audit log"];
+        L_Exporting = strings["Exporting..."];
+        L_Previous = strings["Previous"];
+        L_Next = strings["Next"];
+        L_Pagination = strings["Audit log pagination"];
+        L_Range = strings["Showing {0} to {1} of {2}"];
+        L_Close = strings["Close"];
+    }
+
+    private async Task LoadFiltersAsync()
+    {
+        try
+        {
+            _filters = await AuditService.GetFiltersAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to load audit logs: {0}", ex.Message);
+        }
+    }
+
+    private async Task LoadLogsAsync()
+    {
+        _isLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            _logs = await AuditService.GetAuditLogsAsync(BuildParameters());
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to load audit logs: {0}", ex.Message);
+            _logs = new PagedResult<AuditLog>();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private AuditQueryParameters BuildParameters()
+    {
+        return new AuditQueryParameters
+        {
+            EntityType = string.IsNullOrWhiteSpace(_entityType) ? null : _entityType,
+            Action = string.IsNullOrWhiteSpace(_action) ? null : _action,
+            CreatedBy = string.IsNullOrWhiteSpace(_createdBy) ? null : _createdBy,
+            From = _fromDate,
+            To = _toDate,
+            PageNumber = Math.Max(_logs.PageNumber, 1),
+            PageSize = _logs.PageSize > 0 ? _logs.PageSize : 20
+        };
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        if (_fromDate.HasValue && _toDate.HasValue && _fromDate.Value.Date > _toDate.Value.Date)
+        {
+            ErrorMessage = await Localizer.GetString("The start date must be before or equal to the end date.");
+            return;
+        }
+
+        _logs = new PagedResult<AuditLog> { PageNumber = 1, PageSize = _logs.PageSize > 0 ? _logs.PageSize : 20 };
+        await LoadLogsAsync();
+    }
+
+    private async Task ClearFiltersAsync()
+    {
+        _entityType = string.Empty;
+        _action = string.Empty;
+        _createdBy = string.Empty;
+        _fromDate = null;
+        _toDate = null;
+        _logs = new PagedResult<AuditLog> { PageNumber = 1, PageSize = _logs.PageSize > 0 ? _logs.PageSize : 20 };
+        await LoadLogsAsync();
+    }
+
+    private async Task ChangePage(int pageNumber)
+    {
+        if (pageNumber < 1)
+        {
+            return;
+        }
+
+        _logs = new PagedResult<AuditLog>
+        {
+            PageNumber = pageNumber,
+            PageSize = _logs.PageSize > 0 ? _logs.PageSize : 20
+        };
+
+        await LoadLogsAsync();
+    }
+
+    private void OnEntityTypeChanged(ChangeEventArgs e)
+    {
+        _entityType = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void OnActionChanged(ChangeEventArgs e)
+    {
+        _action = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void OnCreatedByChanged(ChangeEventArgs e)
+    {
+        _createdBy = e.Value?.ToString() ?? string.Empty;
+    }
+
+    private void OnFromChanged(ChangeEventArgs e)
+    {
+        _fromDate = ParseDate(e.Value?.ToString());
+    }
+
+    private void OnToChanged(ChangeEventArgs e)
+    {
+        _toDate = ParseDate(e.Value?.ToString());
+    }
+
+    private static DateTime? ParseDate(string? value)
+    {
+        return DateTime.TryParse(value, out var parsed) ? parsed.Date : null;
+    }
+
+    private async Task ExportAsync()
+    {
+        if (_isExporting)
+        {
+            return;
+        }
+
+        _isExporting = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var parameters = BuildParameters();
+            parameters.PageNumber = 1;
+            parameters.PageSize = 200;
+
+            var bytes = await AuditService.ExportAuditLogsAsync(parameters);
+            var fileName = $"audit_{DateTime.UtcNow:yyyyMMdd_HHmmss}.csv";
+            await JS.InvokeVoidAsync("downloadFile", fileName, "text/csv", Convert.ToBase64String(bytes));
+            SuccessMessage = await Localizer.GetString("Audit logs exported successfully.");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Export failed: {0}", ex.Message);
+        }
+        finally
+        {
+            _isExporting = false;
+        }
+    }
+
+    private void ClearMessages()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+    }
+}

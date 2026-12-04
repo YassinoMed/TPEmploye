@@ -1,0 +1,191 @@
+@page "/DepartmentDetails/{Id:int}"
+@attribute [Authorize]
+@inject IDepartmentService DepartmentService
+@inject IEmployeeService EmployeeService
+@inject ILocalizationService Localizer
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="">@L_Home</a></li>
+        <li class="breadcrumb-item"><a href="DepartmentList">@L_DepartmentList</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@L_Details</li>
+    </ol>
+</nav>
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        <h2 class="h5 mb-2">@L_UnableToDisplay</h2>
+        <p class="mb-3">@ErrorMessage</p>
+        <a href="DepartmentList" class="btn btn-primary btn-sm">@L_BackToList</a>
+    </div>
+}
+else if (Department != null)
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h1 class="h3 mb-1">@Department.DepartmentName</h1>
+                <p class="text-muted mb-0">@L_DepartmentId: @Department.DepartmentId</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="DepartmentList" class="btn btn-secondary">@L_BackToList</a>
+                <a href="@($"editdepartment/{Department.DepartmentId}")" class="btn btn-primary">@L_Edit</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">
+                <span class="oi oi-people me-1" aria-hidden="true"></span>
+                <strong>@Department.EmployeeCount</strong> @L_Employees
+            </p>
+
+            <h2 class="h5">@L_Members</h2>
+
+            @if (Employees.Count == 0)
+            {
+                <div class="alert alert-info mb-0" role="status">@L_NoEmployees</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">@L_Employee</th>
+                                <th scope="col">@L_Email</th>
+                                <th scope="col">@L_Gender</th>
+                                <th scope="col">@L_BirthDate</th>
+                                <th scope="col" class="text-end">@L_Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in Employees)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img class="employee-avatar-circle employee-avatar-sm"
+                                                 src="@EmployeeService.ResolveThumbnailUrl(employee.PhotoThumbnailPath, employee.PhotoPath)"
+                                                 onerror="this.onerror=null;this.src='images/avatar-default.svg';"
+                                                 alt="@($"{employee.FirstName} {employee.LastName}")" />
+                                            <span>@employee.FirstName @employee.LastName</span>
+                                        </div>
+                                    </td>
+                                    <td>@employee.Email</td>
+                                    <td>@employee.Gender</td>
+                                    <td>@employee.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-end">
+                                        <a href="@($"EmployeeDetails/{employee.EmployeeId}")"
+                                           class="btn btn-outline-primary btn-sm">@L_View</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Department? Department { get; set; }
+    private List<Employee> Employees { get; set; } = new();
+    private bool IsLoading { get; set; } = true;
+    private string? ErrorMessage { get; set; }
+
+    private string L_PageTitle = "Department Details";
+    private string L_Details = "Details";
+    private string L_Home = "Home";
+    private string L_DepartmentList = "Department List";
+    private string L_DepartmentId = "Department ID";
+    private string L_Employees = "employee(s)";
+    private string L_Members = "Members";
+    private string L_NoEmployees = "No employees assigned to this department.";
+    private string L_Loading = "Loading department details...";
+    private string L_UnableToDisplay = "Unable to display department";
+    private string L_BackToList = "Back to Department List";
+    private string L_Edit = "Edit";
+    private string L_Employee = "Employee";
+    private string L_Email = "Email";
+    private string L_Gender = "Gender";
+    private string L_BirthDate = "Birth Date";
+    private string L_Actions = "Actions";
+    private string L_View = "View";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Department Details - PageTitle", "Details", "Home", "Department List", "Department ID",
+            "employee(s)", "Members", "No employees assigned to this department.",
+            "Loading department details...", "Unable to display department", "Back to Department List",
+            "Edit", "Employee", "Email", "Gender", "Birth Date", "Actions", "View");
+
+        L_PageTitle = strings["Department Details - PageTitle"];
+        L_Details = strings["Details"];
+        L_Home = strings["Home"];
+        L_DepartmentList = strings["Department List"];
+        L_DepartmentId = strings["Department ID"];
+        L_Employees = strings["employee(s)"];
+        L_Members = strings["Members"];
+        L_NoEmployees = strings["No employees assigned to this department."];
+        L_Loading = strings["Loading department details..."];
+        L_UnableToDisplay = strings["Unable to display department"];
+        L_BackToList = strings["Back to Department List"];
+        L_Edit = strings["Edit"];
+        L_Employee = strings["Employee"];
+        L_Email = strings["Email"];
+        L_Gender = strings["Gender"];
+        L_BirthDate = strings["Birth Date"];
+        L_Actions = strings["Actions"];
+        L_View = strings["View"];
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            Department = await DepartmentService.GetDepartment(Id);
+            if (Department == null)
+            {
+                ErrorMessage = await Localizer.GetString("Department with ID {0} was not found.", Id);
+                return;
+            }
+
+            var pagedEmployees = await EmployeeService.GetEmployees(new EmployeeQueryParameters
+            {
+                DepartmentId = Id,
+                SortBy = "name",
+                SortDirection = "asc",
+                PageNumber = 1,
+                PageSize = 100
+            });
+            Employees = pagedEmployees.Items;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Unable to load department details: {0}", ex.Message);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}

@@ -1,0 +1,336 @@
+@page "/EmployeeTrash"
+@attribute [Authorize(Roles = "Admin")]
+@inject IEmployeeService EmployeeService
+@inject ILocalizationService Localizer
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@L_Trash</h1>
+        <p class="text-muted mb-0">@L_TrashSubtitle</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="EmployeeList" class="btn btn-outline-secondary">
+            <span class="oi oi-arrow-left me-1" aria-hidden="true"></span> @L_BackToList
+        </a>
+        <button type="button" class="btn btn-outline-secondary" disabled="@(_isCleaning)" @onclick="CleanupPhotosAsync">
+            <span class="oi oi-trash me-1" aria-hidden="true"></span> @L_CleanupPhotos
+        </button>
+        <button type="button" class="btn btn-danger" disabled="@(_deleted.Count == 0 || _isSaving)" @onclick="EmptyTrashAsync">
+            <span class="oi oi-trash me-1" aria-hidden="true"></span> @L_EmptyTrash
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @SuccessMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @ErrorMessage
+        <button type="button" class="btn-close" aria-label="@L_Close" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (_isLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (_deleted.Count == 0)
+{
+    <div class="card text-center py-5 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5">@L_TrashEmpty</h2>
+            <p class="text-muted">@L_TrashEmptyHint</p>
+            <a href="EmployeeList" class="btn btn-primary">@L_BackToList</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">@L_Employee</th>
+                    <th scope="col">@L_Email</th>
+                    <th scope="col">@L_Department</th>
+                    <th scope="col">@L_DeletedAt</th>
+                    <th scope="col" class="text-end">@L_Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in _deleted)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">
+                            <div class="d-flex align-items-center gap-2">
+                                <img class="employee-avatar-circle employee-avatar-sm"
+                                     src="@EmployeeService.ResolveThumbnailUrl(employee.PhotoThumbnailPath, employee.PhotoPath)"
+                                     onerror="this.onerror=null;this.src='images/avatar-default.svg';"
+                                     alt="@($"{employee.FirstName} {employee.LastName}")" />
+                                <span>@employee.FirstName @employee.LastName</span>
+                            </div>
+                        </th>
+                        <td>@employee.Email</td>
+                        <td>@(employee.Department?.DepartmentName ?? $"#{employee.DepartmentId}")</td>
+                        <td>@(employee.DeletedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="btn btn-outline-success btn-sm"
+                                        disabled="@_isSaving"
+                                        aria-label="@($"{L_Restore} {employee.FirstName} {employee.LastName}")"
+                                        @onclick="() => RestoreAsync(employee)">
+                                    @L_Restore
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        disabled="@_isSaving"
+                                        aria-label="@($"{L_DeletePermanently} {employee.FirstName} {employee.LastName}")"
+                                        @onclick="() => RequestPurge(employee)">
+                                    @L_DeletePermanently
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (_pendingPurge != null)
+{
+    <ConfirmDialog IsVisible="true"
+                   Title="@L_ConfirmPermanentDeletion"
+                   CancelText="@L_Cancel"
+                   ConfirmText="@L_DeletePermanently"
+                   BusyText="@L_Deleting"
+                   IsBusy="@_isSaving"
+                   OnCancel="CancelPurge"
+                   OnConfirm="PurgeAsync">
+        <p class="mb-0">
+            @L_PermanentDeleteWarning
+            <strong>@_pendingPurge.FirstName @_pendingPurge.LastName</strong>?
+        </p>
+    </ConfirmDialog>
+}
+
+@code {
+    private List<Employee> _deleted = new();
+    private Employee? _pendingPurge;
+    private bool _isLoading = true;
+    private bool _isSaving;
+    private bool _isCleaning;
+    private string? ErrorMessage;
+    private string? SuccessMessage;
+
+    private string L_PageTitle = "Trash";
+    private string L_Trash = "Trash";
+    private string L_TrashSubtitle = "Deleted employees can be restored or permanently removed.";
+    private string L_BackToList = "Back to Employee List";
+    private string L_EmptyTrash = "Empty trash";
+    private string L_CleanupPhotos = "Clean up orphan photos";
+    private string L_Loading = "Loading the trash...";
+    private string L_TrashEmpty = "The trash is empty";
+    private string L_TrashEmptyHint = "Deleted employees will appear here.";
+    private string L_Employee = "Employee";
+    private string L_Email = "Email";
+    private string L_Department = "Department";
+    private string L_DeletedAt = "Deleted at";
+    private string L_Actions = "Actions";
+    private string L_Restore = "Restore";
+    private string L_DeletePermanently = "Delete permanently";
+    private string L_ConfirmPermanentDeletion = "Confirm permanent deletion";
+    private string L_PermanentDeleteWarning = "This action cannot be undone. Permanently delete";
+    private string L_Cancel = "Cancel";
+    private string L_Deleting = "Deleting...";
+    private string L_Close = "Close";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Trash - PageTitle", "Trash",
+            "Deleted employees can be restored or permanently removed.", "Back to Employee List",
+            "Empty trash", "Clean up orphan photos", "Loading the trash...", "The trash is empty",
+            "Deleted employees will appear here.", "Employee", "Email", "Department", "Deleted at",
+            "Actions", "Restore", "Delete permanently", "Confirm permanent deletion",
+            "This action cannot be undone. Permanently delete", "Cancel", "Deleting...", "Close");
+
+        L_PageTitle = strings["Trash - PageTitle"];
+        L_Trash = strings["Trash"];
+        L_TrashSubtitle = strings["Deleted employees can be restored or permanently removed."];
+        L_BackToList = strings["Back to Employee List"];
+        L_EmptyTrash = strings["Empty trash"];
+        L_CleanupPhotos = strings["Clean up orphan photos"];
+        L_Loading = strings["Loading the trash..."];
+        L_TrashEmpty = strings["The trash is empty"];
+        L_TrashEmptyHint = strings["Deleted employees will appear here."];
+        L_Employee = strings["Employee"];
+        L_Email = strings["Email"];
+        L_Department = strings["Department"];
+        L_DeletedAt = strings["Deleted at"];
+        L_Actions = strings["Actions"];
+        L_Restore = strings["Restore"];
+        L_DeletePermanently = strings["Delete permanently"];
+        L_ConfirmPermanentDeletion = strings["Confirm permanent deletion"];
+        L_PermanentDeleteWarning = strings["This action cannot be undone. Permanently delete"];
+        L_Cancel = strings["Cancel"];
+        L_Deleting = strings["Deleting..."];
+        L_Close = strings["Close"];
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            _deleted = await EmployeeService.GetDeletedEmployeesAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to load deleted employees: {0}", ex.Message);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task RestoreAsync(Employee employee)
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isSaving = true;
+
+        try
+        {
+            var restored = await EmployeeService.RestoreEmployeeAsync(employee.EmployeeId);
+            if (restored == null)
+            {
+                ErrorMessage = await Localizer.GetString("Employee with ID {0} was not found.", employee.EmployeeId);
+                return;
+            }
+
+            SuccessMessage = await Localizer.GetString(
+                "Employee {0} {1} was restored.",
+                employee.FirstName,
+                employee.LastName);
+
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to restore employee: {0}", ex.Message);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void RequestPurge(Employee employee)
+    {
+        _pendingPurge = employee;
+    }
+
+    private void CancelPurge()
+    {
+        _pendingPurge = null;
+    }
+
+    private async Task PurgeAsync()
+    {
+        var target = _pendingPurge;
+        if (target == null)
+        {
+            return;
+        }
+
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isSaving = true;
+
+        try
+        {
+            await EmployeeService.PurgeEmployeeAsync(target.EmployeeId);
+            SuccessMessage = await Localizer.GetString(
+                "Employee {0} {1} was permanently deleted.",
+                target.FirstName,
+                target.LastName);
+            _pendingPurge = null;
+
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to delete employee: {0}", ex.Message);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task EmptyTrashAsync()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isSaving = true;
+
+        try
+        {
+            await EmployeeService.EmptyTrashAsync();
+            SuccessMessage = await Localizer.GetString("The trash was emptied.");
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to empty the trash: {0}", ex.Message);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task CleanupPhotosAsync()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+        _isCleaning = true;
+
+        try
+        {
+            await EmployeeService.CleanupOrphanedPhotosAsync();
+            SuccessMessage = await Localizer.GetString("Orphaned photos were removed.");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to clean up photos: {0}", ex.Message);
+        }
+        finally
+        {
+            _isCleaning = false;
+        }
+    }
+
+    private void ClearMessages()
+    {
+        ErrorMessage = null;
+        SuccessMessage = null;
+    }
+}

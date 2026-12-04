@@ -1,0 +1,1892 @@
+{
+  "startedAt": "2026-12-04T08:19:49.254Z",
+  "browser": {
+    "product": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "protocol": "1.3",
+    "executable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "mode": "headless=new (moteur Chrome réel)",
+    "cdpPort": 9333
+  },
+  "smoke": [
+    {
+      "page": "login",
+      "route": "/login",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2700,
+      "vitals": {
+        "lcp": 1096,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 223
+          },
+          {
+            "value": 0,
+            "startTime": 246
+          },
+          {
+            "value": 0,
+            "startTime": 553
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": []
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "register",
+      "route": "/register",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2635,
+      "vitals": {
+        "lcp": 532,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 122
+          },
+          {
+            "value": 0,
+            "startTime": 140
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Create an account"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "forgot-password",
+      "route": "/forgot-password",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2579,
+      "vitals": {
+        "lcp": 460,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 73
+          },
+          {
+            "value": 0,
+            "startTime": 95
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Forgot your password?"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "home",
+      "route": "/",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2589,
+      "vitals": {
+        "lcp": 484,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 97
+          },
+          {
+            "value": 0,
+            "startTime": 117
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Employee Management"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "employee-list",
+      "route": "/EmployeeList",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2559,
+      "vitals": {
+        "lcp": 440,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 59
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Employee List"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "department-list",
+      "route": "/DepartmentList",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2562,
+      "vitals": {
+        "lcp": 432,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 67
+          },
+          {
+            "value": 0,
+            "startTime": 102
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Department List"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "reports",
+      "route": "/reports",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2585,
+      "vitals": {
+        "lcp": 480,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 80
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Reports & Dashboard"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "user-list",
+      "route": "/UserList",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2663,
+      "vitals": {
+        "lcp": 660,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 179
+          },
+          {
+            "value": 0,
+            "startTime": 183
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "User Management"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "audit",
+      "route": "/audit",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2561,
+      "vitals": {
+        "lcp": 568,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 64
+          },
+          {
+            "value": 0,
+            "startTime": 104
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Audit Trail"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "employee-trash",
+      "route": "/EmployeeTrash",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2553,
+      "vitals": {
+        "lcp": 428,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 51
+          },
+          {
+            "value": 0,
+            "startTime": 71
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Trash"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "change-password",
+      "route": "/ChangePassword",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2559,
+      "vitals": {
+        "lcp": 400,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 57
+          },
+          {
+            "value": 0,
+            "startTime": 110
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 1,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Change Password"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "edit-employee",
+      "route": "/editemployee",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2563,
+      "vitals": {
+        "lcp": 512,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 55
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Add Employee"
+        ]
+      },
+      "vitalsFailures": []
+    },
+    {
+      "page": "edit-department",
+      "route": "/editdepartment",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "status": 200,
+      "loadMs": 2568,
+      "vitals": {
+        "lcp": 396,
+        "cls": 0,
+        "inp": 0,
+        "shifts": [
+          {
+            "value": 0,
+            "startTime": 59
+          }
+        ]
+      },
+      "overflow": {
+        "viewportWidth": 1440,
+        "documentWidth": 1440,
+        "horizontalOverflow": false,
+        "overflowingElements": []
+      },
+      "landmarks": {
+        "main": 1,
+        "nav": 2,
+        "header": 0,
+        "footer": 0,
+        "skipLink": "Skip to main content",
+        "htmlLang": "en",
+        "h1": [
+          "Add Department"
+        ]
+      },
+      "vitalsFailures": []
+    }
+  ],
+  "interactions": [
+    {
+      "name": "Login with invalid credentials shows an error",
+      "passed": true,
+      "detail": "Message displayed: \"Invalid username or password.\""
+    },
+    {
+      "name": "The demonstration credentials are not displayed by default",
+      "passed": true,
+      "detail": "No \"Demo account\" block on the login page."
+    },
+    {
+      "name": "Login with valid credentials opens the employee directory",
+      "passed": true,
+      "detail": "Redirected to /EmployeeList."
+    },
+    {
+      "name": "The session is persisted in localStorage",
+      "passed": true,
+      "detail": "auth_token=true, auth_refresh_token=true, role=Admin"
+    },
+    {
+      "name": "Every navigation link opens a page",
+      "passed": true,
+      "detail": "11 links tested, none returned an error."
+    },
+    {
+      "name": "The employee form reports its validation errors",
+      "passed": true,
+      "detail": "9 validation message(s) displayed after an empty submission."
+    },
+    {
+      "name": "The logout clears the session and returns to the login page",
+      "passed": true,
+      "detail": "localStorage cleared, redirected to /login."
+    }
+  ],
+  "visual": [
+    {
+      "page": "login",
+      "route": "/login",
+      "viewports": [
+        {
+          "viewport": "mobile-375",
+          "width": 375,
+          "status": 200,
+          "loadMs": 2563,
+          "vitals": {
+            "lcp": 376,
+            "cls": 0.0001,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0.0001,
+                "startTime": 61
+              },
+              {
+                "value": 0,
+                "startTime": 97
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 375,
+            "documentWidth": 375,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": []
+          }
+        },
+        {
+          "viewport": "tablet-768",
+          "width": 768,
+          "status": 200,
+          "loadMs": 2544,
+          "vitals": {
+            "lcp": 272,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 44
+              },
+              {
+                "value": 0,
+                "startTime": 74
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 768,
+            "documentWidth": 768,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": []
+          }
+        },
+        {
+          "viewport": "desktop-1440",
+          "width": 1440,
+          "status": 200,
+          "loadMs": 2540,
+          "vitals": {
+            "lcp": 276,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 38
+              },
+              {
+                "value": 0,
+                "startTime": 57
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": []
+          }
+        }
+      ]
+    },
+    {
+      "page": "register",
+      "route": "/register",
+      "viewports": [
+        {
+          "viewport": "mobile-375",
+          "width": 375,
+          "status": 200,
+          "loadMs": 2564,
+          "vitals": {
+            "lcp": 392,
+            "cls": 0.0001,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0.0001,
+                "startTime": 70
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 375,
+            "documentWidth": 375,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Create an account"
+            ]
+          }
+        },
+        {
+          "viewport": "tablet-768",
+          "width": 768,
+          "status": 200,
+          "loadMs": 2587,
+          "vitals": {
+            "lcp": 352,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 72
+              },
+              {
+                "value": 0,
+                "startTime": 92
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 768,
+            "documentWidth": 768,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Create an account"
+            ]
+          }
+        },
+        {
+          "viewport": "desktop-1440",
+          "width": 1440,
+          "status": 200,
+          "loadMs": 2558,
+          "vitals": {
+            "lcp": 312,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 59
+              },
+              {
+                "value": 0,
+                "startTime": 101
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Create an account"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "employee-list",
+      "route": "/EmployeeList",
+      "viewports": [
+        {
+          "viewport": "mobile-375",
+          "width": 375,
+          "status": 200,
+          "loadMs": 2646,
+          "vitals": {
+            "lcp": 616,
+            "cls": 0.0001,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0.0001,
+                "startTime": 144
+              },
+              {
+                "value": 0,
+                "startTime": 160
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 375,
+            "documentWidth": 375,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Employee List"
+            ]
+          }
+        },
+        {
+          "viewport": "tablet-768",
+          "width": 768,
+          "status": 200,
+          "loadMs": 2575,
+          "vitals": {
+            "lcp": 372,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 70
+              },
+              {
+                "value": 0,
+                "startTime": 89
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 768,
+            "documentWidth": 768,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Employee List"
+            ]
+          }
+        },
+        {
+          "viewport": "desktop-1440",
+          "width": 1440,
+          "status": 200,
+          "loadMs": 2560,
+          "vitals": {
+            "lcp": 352,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 43
+              },
+              {
+                "value": 0,
+                "startTime": 60
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Employee List"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "department-list",
+      "route": "/DepartmentList",
+      "viewports": [
+        {
+          "viewport": "mobile-375",
+          "width": 375,
+          "status": 200,
+          "loadMs": 2570,
+          "vitals": {
+            "lcp": 460,
+            "cls": 0.0001,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0.0001,
+                "startTime": 78
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 375,
+            "documentWidth": 375,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Department List"
+            ]
+          }
+        },
+        {
+          "viewport": "tablet-768",
+          "width": 768,
+          "status": 200,
+          "loadMs": 2558,
+          "vitals": {
+            "lcp": 340,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 66
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 768,
+            "documentWidth": 768,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Department List"
+            ]
+          }
+        },
+        {
+          "viewport": "desktop-1440",
+          "width": 1440,
+          "status": 200,
+          "loadMs": 2549,
+          "vitals": {
+            "lcp": 320,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 44
+              },
+              {
+                "value": 0,
+                "startTime": 61
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Department List"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "reports",
+      "route": "/reports",
+      "viewports": [
+        {
+          "viewport": "mobile-375",
+          "width": 375,
+          "status": 200,
+          "loadMs": 2560,
+          "vitals": {
+            "lcp": 472,
+            "cls": 0.0001,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0.0001,
+                "startTime": 60
+              },
+              {
+                "value": 0,
+                "startTime": 79
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 375,
+            "documentWidth": 375,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Reports & Dashboard"
+            ]
+          }
+        },
+        {
+          "viewport": "tablet-768",
+          "width": 768,
+          "status": 200,
+          "loadMs": 2547,
+          "vitals": {
+            "lcp": 344,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 62
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 768,
+            "documentWidth": 768,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Reports & Dashboard"
+            ]
+          }
+        },
+        {
+          "viewport": "desktop-1440",
+          "width": 1440,
+          "status": 200,
+          "loadMs": 2567,
+          "vitals": {
+            "lcp": 368,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 79
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "Reports & Dashboard"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "page": "user-list",
+      "route": "/UserList",
+      "viewports": [
+        {
+          "viewport": "mobile-375",
+          "width": 375,
+          "status": 200,
+          "loadMs": 2580,
+          "vitals": {
+            "lcp": 480,
+            "cls": 0.0001,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0.0001,
+                "startTime": 66
+              },
+              {
+                "value": 0,
+                "startTime": 85
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 375,
+            "documentWidth": 375,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "User Management"
+            ]
+          }
+        },
+        {
+          "viewport": "tablet-768",
+          "width": 768,
+          "status": 200,
+          "loadMs": 2609,
+          "vitals": {
+            "lcp": 536,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 100
+              },
+              {
+                "value": 0,
+                "startTime": 117
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 768,
+            "documentWidth": 768,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "User Management"
+            ]
+          }
+        },
+        {
+          "viewport": "desktop-1440",
+          "width": 1440,
+          "status": 200,
+          "loadMs": 2558,
+          "vitals": {
+            "lcp": 340,
+            "cls": 0,
+            "inp": 0,
+            "shifts": [
+              {
+                "value": 0,
+                "startTime": 46
+              },
+              {
+                "value": 0,
+                "startTime": 63
+              }
+            ]
+          },
+          "overflow": {
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "horizontalOverflow": false,
+            "overflowingElements": []
+          },
+          "landmarks": {
+            "main": 1,
+            "nav": 1,
+            "header": 0,
+            "footer": 0,
+            "skipLink": "Skip to main content",
+            "htmlLang": "en",
+            "h1": [
+              "User Management"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "accessibility": [
+    {
+      "page": "login",
+      "route": "/login",
+      "violations": [],
+      "keyboard": {
+        "firstIsSkipLink": true,
+        "focusOrder": [
+          {
+            "tag": "a",
+            "text": "Skip to main content",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee Management",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Home",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee List",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Employee",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee Details",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Departments",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Department",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Reports",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "User Management",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Trash",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Audit Trail",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          }
+        ]
+      }
+    },
+    {
+      "page": "register",
+      "route": "/register",
+      "violations": [],
+      "keyboard": {
+        "firstIsSkipLink": false,
+        "focusOrder": [
+          {
+            "tag": "input",
+            "text": "",
+            "id": "registerUsername",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "registerEmail",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "registerPassword",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "registerConfirmPassword",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Create account",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Back to login",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "body",
+            "text": "Skip to main content\n\n    Employee Manag",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "tag": "a",
+            "text": "Skip to main content",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee Management",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Home",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee List",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Employee",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          }
+        ]
+      }
+    },
+    {
+      "page": "employee-list",
+      "route": "/EmployeeList",
+      "violations": [],
+      "keyboard": {
+        "firstIsSkipLink": false,
+        "focusOrder": [
+          {
+            "tag": "button",
+            "text": "Export CSV",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Export Excel",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Export PDF",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Employee",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "select",
+            "text": "-- All Departments --ITHRFinanceMarketin",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "select",
+            "text": "ID (ascending)\n                    Name ",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "select",
+            "text": "5 employee(s)10 employee(s)25 employee(s",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "View",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Edit",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Move to trash",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "View",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          }
+        ]
+      }
+    },
+    {
+      "page": "department-list",
+      "route": "/DepartmentList",
+      "violations": [],
+      "keyboard": {
+        "firstIsSkipLink": false,
+        "focusOrder": [
+          {
+            "tag": "button",
+            "text": "Export CSV",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Export Excel",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Export PDF",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Department",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "select",
+            "text": "Name A-Z\n                        Name Z-",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "select",
+            "text": "6122448",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "View",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Edit",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Delete",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "View",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Edit",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          }
+        ]
+      }
+    },
+    {
+      "page": "reports",
+      "route": "/reports",
+      "violations": [],
+      "keyboard": {
+        "firstIsSkipLink": false,
+        "focusOrder": [
+          {
+            "tag": "button",
+            "text": "Export CSV",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Export Excel",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Export PDF",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Print / PDF",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Back to Employee List",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportFrom",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportFrom",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportFrom",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportFrom",
+            "outlineStyle": "none",
+            "outlineWidth": "3px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportTo",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportTo",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "reportTo",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          }
+        ]
+      }
+    },
+    {
+      "page": "user-list",
+      "route": "/UserList",
+      "violations": [],
+      "keyboard": {
+        "firstIsSkipLink": false,
+        "focusOrder": [
+          {
+            "tag": "button",
+            "text": "Add user",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "input",
+            "text": "",
+            "id": "userSearch",
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "button",
+            "text": "Reset password",
+            "id": null,
+            "outlineStyle": "none",
+            "outlineWidth": "0px"
+          },
+          {
+            "tag": "a",
+            "text": "Skip to main content",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee Management",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Home",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee List",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Employee",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Employee Details",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Departments",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Add Department",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          },
+          {
+            "tag": "a",
+            "text": "Reports",
+            "id": null,
+            "outlineStyle": "solid",
+            "outlineWidth": "2px"
+          }
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "networkFailures": [
+    {
+      "page": "interactions",
+      "url": "http://localhost:5380/api/v1/departments",
+      "reason": "net::ERR_ABORTED",
+      "abortedByNavigation": false,
+      "urlAtStart": "http://localhost:5381/EmployeeList",
+      "urlAtFailure": "http://localhost:5381/EmployeeList"
+    },
+    {
+      "page": "interactions",
+      "url": "http://localhost:5380/api/v1/employees?sortBy=id&sortDirection=asc&pageNumber=1&pageSize=10",
+      "reason": "net::ERR_ABORTED",
+      "abortedByNavigation": false,
+      "urlAtStart": "http://localhost:5381/EmployeeList",
+      "urlAtFailure": "http://localhost:5381/EmployeeList"
+    },
+    {
+      "page": "interactions",
+      "url": "http://localhost:5381/_framework/dotnet.7.0.20.lr18wilmyp.js",
+      "reason": "net::ERR_ABORTED",
+      "abortedByNavigation": false,
+      "urlAtStart": "http://localhost:5381/EmployeeTrash",
+      "urlAtFailure": "http://localhost:5381/EmployeeTrash"
+    }
+  ],
+  "expectedOutcomes": [
+    {
+      "page": "interactions",
+      "url": "http://localhost:5380/api/auth/login",
+      "reason": "HTTP 401"
+    },
+    {
+      "page": "interactions",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "location": {
+        "url": "http://localhost:5380/api/auth/login",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      },
+      "kind": "console",
+      "url": "http://localhost:5380/api/auth/login"
+    }
+  ],
+  "navigationAborts": [],
+  "notes": [],
+  "verdict": {
+    "verdict": "DO NOT SHIP",
+    "blockers": [
+      "3 failed network request(s)."
+    ],
+    "warnings": [],
+    "notes": [
+      "2 expected outcome(s) recorded (responses the scenarios ask for on purpose).",
+      "0 request(s) cancelled by a navigation (logout / crawl), not a defect."
+    ]
+  },
+  "finishedAt": "2026-12-04T08:21:36.243Z"
+}

@@ -1,0 +1,392 @@
+@page "/reports"
+@attribute [Authorize]
+@inject IReportsService ReportsService
+@inject ILocalizationService Localizer
+@inject IJSRuntime JS
+
+<PageTitle>@L_Title</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">@L_Title</h1>
+        <p class="text-muted mb-0">@L_Subtitle</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportAsync(ExportFormats.Csv)">
+            <span class="oi oi-cloud-download me-1" aria-hidden="true"></span>
+            @(IsExporting ? L_Exporting : L_ExportCsv)
+        </button>
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportAsync(ExportFormats.Xlsx)">
+            <span class="oi oi-spreadsheet me-1" aria-hidden="true"></span> @L_ExportExcel
+        </button>
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportAsync(ExportFormats.Pdf)">
+            <span class="oi oi-document me-1" aria-hidden="true"></span> @L_ExportPdf
+        </button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="PrintAsync">
+            <span class="oi oi-print me-1" aria-hidden="true"></span> @L_Print
+        </button>
+        <a href="EmployeeList" class="btn btn-outline-primary">
+            <span class="oi oi-people me-1" aria-hidden="true"></span> @L_BackToEmployees
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4 shadow-sm d-print-none">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="reportFrom" class="form-label">@L_FromDate</label>
+                <input id="reportFrom" type="date" class="form-control"
+                       value="@(FromDate?.ToString("yyyy-MM-dd"))" @onchange="OnFromChanged" />
+            </div>
+            <div class="col-md-3">
+                <label for="reportTo" class="form-label">@L_ToDate</label>
+                <input id="reportTo" type="date" class="form-control"
+                       value="@(ToDate?.ToString("yyyy-MM-dd"))" @onchange="OnToChanged" />
+            </div>
+            <div class="col-md-6 d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary" @onclick="ApplyFilterAsync">@L_Apply</button>
+                <button type="button" class="btn btn-outline-secondary" @onclick="ClearFilterAsync">@L_Clear</button>
+                <span class="text-muted small align-self-center">@L_FilterHint</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2" role="alert">
+        <span>@ErrorMessage</span>
+        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="LoadStatsAsync">@L_Retry</button>
+    </div>
+}
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else
+{
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted small text-uppercase">@L_TotalEmployees</h5>
+                    <div class="display-4 fw-bold text-primary">@Stats.TotalEmployees</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-muted small text-uppercase">@L_TotalDepartments</h5>
+                    <div class="display-4 fw-bold text-success">@Stats.TotalDepartments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="h5 mb-0">@L_EmployeesByDepartment</h5>
+                </div>
+                <div class="card-body">
+                    @if (DepartmentBreakdown.Count == 0)
+                    {
+                        <div class="text-center text-muted">@L_NoDepartmentData</div>
+                    }
+                    else
+                    {
+                        @foreach (var dept in DepartmentBreakdown)
+                        {
+                            var width = MaxDepartmentCount == 0
+                                ? 0
+                                : (int)Math.Round(dept.EmployeeCount * 100.0 / MaxDepartmentCount);
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>@dept.DepartmentName</span>
+                                    <strong>@dept.EmployeeCount</strong>
+                                </div>
+                                <div class="progress" style="height: 1.1rem;"
+                                     role="progressbar"
+                                     aria-label="@dept.DepartmentName"
+                                     aria-valuenow="@dept.EmployeeCount"
+                                     aria-valuemin="0"
+                                     aria-valuemax="@MaxDepartmentCount">
+                                    <div class="progress-bar bg-primary" style="width: @width%">@width%</div>
+                                </div>
+                            </div>
+                        }
+
+                        <table class="table table-sm table-hover mb-0 mt-4">
+                            <thead>
+                                <tr>
+                                    <th>@L_Department</th>
+                                    <th class="text-end">@L_Employees</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var dept in DepartmentBreakdown)
+                                {
+                                    <tr>
+                                        <td>@dept.DepartmentName</td>
+                                        <td class="text-end fw-bold">@dept.EmployeeCount</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="h5 mb-0">@L_EmployeesByGender</h5>
+                </div>
+                <div class="card-body">
+                    @if (GenderBreakdown.Count == 0)
+                    {
+                        <div class="text-center text-muted">@L_NoGenderData</div>
+                    }
+                    else
+                    {
+                        @foreach (var gender in GenderBreakdown)
+                        {
+                            var width = MaxGenderCount == 0
+                                ? 0
+                                : (int)Math.Round(gender.Count * 100.0 / MaxGenderCount);
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>@gender.Gender</span>
+                                    <strong>@gender.Count</strong>
+                                </div>
+                                <div class="progress" style="height: 1.1rem;"
+                                     role="progressbar"
+                                     aria-label="@gender.Gender.ToString()"
+                                     aria-valuenow="@gender.Count"
+                                     aria-valuemin="0"
+                                     aria-valuemax="@MaxGenderCount">
+                                    <div class="progress-bar bg-success" style="width: @width%">@width%</div>
+                                </div>
+                            </div>
+                        }
+
+                        <table class="table table-sm table-hover mb-0 mt-4">
+                            <thead>
+                                <tr>
+                                    <th>@L_Gender</th>
+                                    <th class="text-end">@L_Count</th>
+                                    <th class="text-end">%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var gender in GenderBreakdown)
+                                {
+                                    var pct = Stats.TotalEmployees > 0
+                                        ? (double)gender.Count / Stats.TotalEmployees * 100
+                                        : 0;
+                                    <tr>
+                                        <td>@gender.Gender</td>
+                                        <td class="text-end fw-bold">@gender.Count</td>
+                                        <td class="text-end">@pct.ToString("F1")%</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private DashboardStats Stats { get; set; } = new();
+    private List<DepartmentSummary> DepartmentBreakdown { get; set; } = new();
+    private List<GenderSummary> GenderBreakdown { get; set; } = new();
+    private bool IsLoading { get; set; } = true;
+    private bool IsExporting { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    private DateTime? FromDate { get; set; }
+    private DateTime? ToDate { get; set; }
+
+    private int MaxDepartmentCount => DepartmentBreakdown.Count == 0
+        ? 0
+        : DepartmentBreakdown.Max(d => d.EmployeeCount);
+
+    private int MaxGenderCount => GenderBreakdown.Count == 0
+        ? 0
+        : GenderBreakdown.Max(g => g.Count);
+
+    private string L_Title = "Reports & Dashboard";
+    private string L_Subtitle = "Workforce statistics and department breakdown.";
+    private string L_BackToEmployees = "Back to Employee List";
+    private string L_Loading = "Loading reports...";
+    private string L_Retry = "Retry";
+    private string L_TotalEmployees = "Total Employees";
+    private string L_TotalDepartments = "Total Departments";
+    private string L_EmployeesByDepartment = "Employees by Department";
+    private string L_NoDepartmentData = "No department data available.";
+    private string L_Employees = "Employees";
+    private string L_EmployeesByGender = "Employees by Gender";
+    private string L_NoGenderData = "No gender data available.";
+    private string L_Gender = "Gender";
+    private string L_Count = "Count";
+    private string L_Department = "Department";
+    private string L_FromDate = "From date";
+    private string L_ToDate = "To date";
+    private string L_Apply = "Apply";
+    private string L_Clear = "Clear";
+    private string L_FilterHint = "Filter by employee creation date.";
+    private string L_ExportCsv = "Export CSV";
+    private string L_ExportExcel = "Export Excel";
+    private string L_ExportPdf = "Export PDF";
+    private string L_Exporting = "Exporting...";
+    private string L_Print = "Print / PDF";
+    private string L_InvalidRange = "The start date must be before or equal to the end date.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Reports & Dashboard - PageTitle", "Workforce statistics and department breakdown.",
+            "Back to Employee List", "Loading reports...", "Retry", "Total Employees",
+            "Total Departments", "Employees by Department", "No department data available.",
+            "Employees", "Employees by Gender", "No gender data available.", "Gender", "Count",
+            "Department", "From date", "To date", "Apply", "Clear",
+            "Filter by employee creation date.", "Export CSV", "Export Excel", "Export PDF",
+            "Exporting...", "Print / PDF",
+            "The start date must be before or equal to the end date.");
+
+        L_Title = strings["Reports & Dashboard - PageTitle"];
+        L_Subtitle = strings["Workforce statistics and department breakdown."];
+        L_BackToEmployees = strings["Back to Employee List"];
+        L_Loading = strings["Loading reports..."];
+        L_Retry = strings["Retry"];
+        L_TotalEmployees = strings["Total Employees"];
+        L_TotalDepartments = strings["Total Departments"];
+        L_EmployeesByDepartment = strings["Employees by Department"];
+        L_NoDepartmentData = strings["No department data available."];
+        L_Employees = strings["Employees"];
+        L_EmployeesByGender = strings["Employees by Gender"];
+        L_NoGenderData = strings["No gender data available."];
+        L_Gender = strings["Gender"];
+        L_Count = strings["Count"];
+        L_Department = strings["Department"];
+        L_FromDate = strings["From date"];
+        L_ToDate = strings["To date"];
+        L_Apply = strings["Apply"];
+        L_Clear = strings["Clear"];
+        L_FilterHint = strings["Filter by employee creation date."];
+        L_ExportCsv = strings["Export CSV"];
+        L_ExportExcel = strings["Export Excel"];
+        L_ExportPdf = strings["Export PDF"];
+        L_Exporting = strings["Exporting..."];
+        L_Print = strings["Print / PDF"];
+        L_InvalidRange = strings["The start date must be before or equal to the end date."];
+
+        await LoadStatsAsync();
+    }
+
+    private void OnFromChanged(ChangeEventArgs e)
+    {
+        FromDate = ParseDate(e.Value?.ToString());
+    }
+
+    private void OnToChanged(ChangeEventArgs e)
+    {
+        ToDate = ParseDate(e.Value?.ToString());
+    }
+
+    private static DateTime? ParseDate(string? value)
+    {
+        return DateTime.TryParse(value, out var parsed) ? parsed.Date : null;
+    }
+
+    private async Task ApplyFilterAsync()
+    {
+        if (FromDate.HasValue && ToDate.HasValue && FromDate.Value.Date > ToDate.Value.Date)
+        {
+            ErrorMessage = L_InvalidRange;
+            return;
+        }
+
+        await LoadStatsAsync();
+    }
+
+    private async Task ClearFilterAsync()
+    {
+        FromDate = null;
+        ToDate = null;
+        await LoadStatsAsync();
+    }
+
+    private async Task LoadStatsAsync()
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var statsTask = ReportsService.GetDashboardStatsAsync(FromDate, ToDate);
+            var deptTask = ReportsService.GetDepartmentSummaryAsync(FromDate, ToDate);
+            var genderTask = ReportsService.GetGenderSummaryAsync(FromDate, ToDate);
+
+            await Task.WhenAll(statsTask, deptTask, genderTask);
+
+            Stats = statsTask.Result;
+            DepartmentBreakdown = deptTask.Result;
+            GenderBreakdown = genderTask.Result;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Failed to load reports: {0}", ex.Message);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task ExportAsync(string format)
+    {
+        if (IsExporting)
+        {
+            return;
+        }
+
+        IsExporting = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var bytes = await ReportsService.ExportReportsAsync(FromDate, ToDate, format);
+            var extension = ExportFormats.GetExtension(format);
+            var fileName = $"reports_{DateTime.UtcNow:yyyyMMdd_HHmmss}.{extension}";
+            await JS.InvokeVoidAsync(
+                "downloadFile",
+                fileName,
+                ExportFormats.GetContentType(format),
+                Convert.ToBase64String(bytes));
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = await Localizer.GetString("Export failed: {0}", ex.Message);
+        }
+        finally
+        {
+            IsExporting = false;
+        }
+    }
+
+    private async Task PrintAsync()
+    {
+        await JS.InvokeVoidAsync("print");
+    }
+}

@@ -1,0 +1,60 @@
+# Build outputs
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+
+# macOS
+.DS_Store
+._*
+
+# Serilog / runtime logs
+logs/
+*.log
+
+# Node / Playwright
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.e2e-data/
+.auth/
+
+# .NET test and coverage artefacts (published as CI artifacts, never committed)
+TestResults/
+*.trx
+coverage.cobertura.xml
+coverage.opencover.xml
+coverage.json
+coverage.xml
+
+# Local databases and uploads
+# The SQLite file is a runtime artefact: its schema is versioned by the EF Core
+# migrations, not by committing the binary database.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+EmployeeManagement.Api/wwwroot/uploads/employees/*
+!EmployeeManagement.Api/wwwroot/uploads/employees/.gitkeep
+
+# Local secrets (SMTP password, JWT key, ...). The template .env.example is
+# versioned, the real .env never is.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Internal documentation and Markdown reports are not published in the
+# standalone TPEmploye repository. Only the root README.md is kept.
+documentation/
+*.md
+!/README.md

@@ -1,0 +1,76 @@
+@page "/editdepartment/{Id}"
+@page "/editdepartment"
+@attribute [Authorize]
+@inherits EditDepartmentBase
+
+<PageTitle>@(IsCreateMode ? L_AddDepartment : L_EditDepartment)</PageTitle>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="">@L_Home</a></li>
+        <li class="breadcrumb-item"><a href="DepartmentList">@L_DepartmentList</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(IsCreateMode ? L_AddDepartment : L_EditDepartment)</li>
+    </ol>
+</nav>
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(ErrorMessage) && IsCreateMode == false && Department.DepartmentId == 0)
+{
+    <div class="alert alert-danger" role="alert">
+        <h2 class="h5 mb-2">@L_CannotOpen</h2>
+        <p class="mb-3">@ErrorMessage</p>
+        <a href="DepartmentList" class="btn btn-primary btn-sm">@L_BackToList</a>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h1 class="h3 mb-0">@(IsCreateMode ? L_AddDepartment : L_EditDepartment)</h1>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+                    {
+                        <div class="alert alert-success" role="status">@SuccessMessage</div>
+                    }
+
+                    <EditForm Model="@Department" OnValidSubmit="HandleValidSubmitAsync">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="row mb-4">
+                            <label for="departmentName" class="col-sm-3 col-form-label">@L_DepartmentName</label>
+                            <div class="col-sm-9">
+                                <InputText id="departmentName" class="form-control" placeholder="@L_DepartmentName"
+                                           @bind-Value="Department.DepartmentName" />
+                                <ValidationMessage For="@(() => Department.DepartmentName)" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" disabled="@IsSubmitting" @onclick="Cancel">
+                                @L_Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary" disabled="@IsSubmitting">
+                                @(IsSubmitting ? L_Saving : L_Save)
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}

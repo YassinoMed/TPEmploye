@@ -1,0 +1,34 @@
+@inherits LayoutComponentBase
+@inject ILocalizationService Localizer
+
+<div class="page">
+    <a href="#main-content" class="skip-link">@L_SkipToContent</a>
+
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main id="main-content" tabindex="-1">
+        <div class="top-row px-4 d-flex justify-content-between align-items-center">
+            <span class="fw-semibold text-secondary-strong">Atelier 10 — ASP.NET Core Blazor WebAssembly</span>
+            <a href="EmployeeList" class="text-decoration-none" aria-label="@L_EmployeeDirectory">@L_Directory</a>
+        </div>
+
+        <article class="content px-4 pb-5">
+            @Body
+        </article>
+    </main>
+</div>
+
+@code {
+    private string L_SkipToContent = "Skip to main content";
+    private string L_Directory = "Directory";
+    private string L_EmployeeDirectory = "Employee Directory";
+
+    protected override async Task OnInitializedAsync()
+    {
+        L_SkipToContent = await Localizer.GetString("Skip to main content");
+        L_Directory = await Localizer.GetString("Directory");
+        L_EmployeeDirectory = await Localizer.GetString("Employee Directory");
+    }
+}

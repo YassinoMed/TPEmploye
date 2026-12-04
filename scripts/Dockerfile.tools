@@ -1,0 +1,11 @@
+# syntax=docker/dockerfile:1
+# Minimal image that ships the operational scripts and the tools they need:
+# the SQLite CLI for the backups and OpenSSL for the TLS certificates.
+FROM alpine:3.19
+
+RUN apk add --no-cache sqlite gzip openssl tzdata
+
+COPY scripts/ /opt/scripts/
+RUN chmod +x /opt/scripts/*.sh
+
+CMD ["/bin/sh", "-c", "echo 'This image only provides the operational scripts.'"]

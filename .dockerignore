@@ -1,0 +1,28 @@
+# Build outputs
+**/bin/
+**/obj/
+**/[Bb]in/
+**/[Oo]bj/
+
+# IDE / OS
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+**/.DS_Store
+
+# Node / Playwright
+**/node_modules/
+**/test-results/
+**/playwright-report/
+**/playwright/.cache/
+
+# Runtime artefacts
+**/logs/
+**/*.log
+
+# Local database and uploaded photos are recreated inside the containers.
+EmployeeManagement.Api/employee_management.db
+EmployeeManagement.Api/wwwroot/uploads/employees/*
+!EmployeeManagement.Api/wwwroot/uploads/employees/.gitkeep

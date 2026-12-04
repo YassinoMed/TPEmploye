@@ -1,0 +1,183 @@
+@page "/verify-email"
+@attribute [AllowAnonymous]
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject ILocalizationService Localizer
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-primary text-white">
+                <h1 class="h4 mb-0">@L_PageTitle</h1>
+            </div>
+            <div class="card-body">
+                @if (_isVerifying)
+                {
+                    <div class="d-flex align-items-center gap-2" role="status">
+                        <div class="spinner-border text-primary" aria-hidden="true"></div>
+                        <span>@L_Verifying</span>
+                    </div>
+                }
+                else if (_verified)
+                {
+                    <div class="alert alert-success" role="status">@L_Verified</div>
+                    <div class="d-grid">
+                        <a href="login" class="btn btn-primary">@L_GoToLogin</a>
+                    </div>
+                }
+                else
+                {
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+                    }
+
+                    <p>@L_ResendPrompt</p>
+
+                    @if (_resendSucceeded)
+                    {
+                        <div class="alert alert-info" role="status">@L_ResendConfirmation</div>
+                    }
+
+                    <EditForm Model="_model" OnValidSubmit="HandleResendAsync">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="mb-3">
+                            <label class="form-label" for="verificationEmail">@L_Email</label>
+                            <InputText id="verificationEmail" type="email" class="form-control"
+                                       @bind-Value="_model.Email" autocomplete="email" />
+                            <ValidationMessage For="@(() => _model.Email)" />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" disabled="@_isResending">
+                                @(_isResending ? L_Sending : L_Resend)
+                            </button>
+                            <a href="login" class="btn btn-outline-secondary">@L_BackToLogin</a>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly ResendModel _model = new();
+    private bool _isVerifying;
+    private bool _verified;
+    private bool _isResending;
+    private bool _resendSucceeded;
+    private string? ErrorMessage;
+
+    private string L_PageTitle = "Verify your email address";
+    private string L_Verifying = "Verifying your email address...";
+    private string L_Verified = "Your email address is verified. You can sign in now.";
+    private string L_GoToLogin = "Go to login";
+    private string L_ResendPrompt = "If you need a new verification link, enter the email address used to create the account.";
+    private string L_Resend = "Send a new verification link";
+    private string L_Sending = "Sending...";
+    private string L_ResendConfirmation = "If an unverified account matches this address, a new verification link has been sent.";
+    private string L_Email = "Email";
+    private string L_BackToLogin = "Back to login";
+    private string L_InvalidLink = "The verification link is invalid or has expired.";
+    private string L_Failed = "The verification request failed.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Verify your email address", "Verifying your email address...",
+            "Your email address is verified. You can sign in now.", "Go to login",
+            "If you need a new verification link, enter the email address used to create the account.",
+            "Send a new verification link", "Sending...",
+            "If an unverified account matches this address, a new verification link has been sent.",
+            "Email", "Back to login",
+            "The verification link is invalid or has expired.",
+            "The verification request failed.");
+
+        L_PageTitle = strings["Verify your email address"];
+        L_Verifying = strings["Verifying your email address..."];
+        L_Verified = strings["Your email address is verified. You can sign in now."];
+        L_GoToLogin = strings["Go to login"];
+        L_ResendPrompt = strings["If you need a new verification link, enter the email address used to create the account."];
+        L_Resend = strings["Send a new verification link"];
+        L_Sending = strings["Sending..."];
+        L_ResendConfirmation = strings["If an unverified account matches this address, a new verification link has been sent."];
+        L_Email = strings["Email"];
+        L_BackToLogin = strings["Back to login"];
+        L_InvalidLink = strings["The verification link is invalid or has expired."];
+        L_Failed = strings["The verification request failed."];
+
+        var token = GetQueryValue("token");
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return;
+        }
+
+        _isVerifying = true;
+        try
+        {
+            var (success, error) = await AuthService.VerifyEmailAsync(token);
+            _verified = success;
+            if (!success)
+            {
+                ErrorMessage = string.IsNullOrWhiteSpace(error) ? L_InvalidLink : error;
+            }
+        }
+        finally
+        {
+            _isVerifying = false;
+        }
+    }
+
+    private async Task HandleResendAsync()
+    {
+        _isResending = true;
+        _resendSucceeded = false;
+        ErrorMessage = null;
+
+        try
+        {
+            var (success, _) = await AuthService.ResendVerificationAsync(_model.Email);
+            _resendSucceeded = success;
+            if (!success)
+            {
+                ErrorMessage = L_Failed;
+            }
+        }
+        finally
+        {
+            _isResending = false;
+        }
+    }
+
+    private string? GetQueryValue(string key)
+    {
+        var uri = NavigationManager.ToAbsoluteUri(NavigationManager.Uri);
+        if (string.IsNullOrWhiteSpace(uri.Query))
+        {
+            return null;
+        }
+
+        foreach (var pair in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = pair.Split('=', 2);
+            if (kv.Length == 2 && kv[0] == key)
+            {
+                return Uri.UnescapeDataString(kv[1]);
+            }
+        }
+
+        return null;
+    }
+
+    private sealed class ResendModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "The email address is not valid.")]
+        public string Email { get; set; } = string.Empty;
+    }
+}

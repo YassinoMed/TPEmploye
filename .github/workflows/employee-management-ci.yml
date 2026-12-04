@@ -1,0 +1,83 @@
+name: Employee Management CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '7.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore EmployeeManagement.sln
+
+      - name: Build
+        run: dotnet build EmployeeManagement.sln --no-restore
+
+      - name: Run tests with coverage
+        run: |
+          dotnet test tests/EmployeeManagement.Tests/EmployeeManagement.Tests.csproj \
+            --no-restore --no-build \
+            --collect:"XPlat Code Coverage" \
+            --results-directory:./coverage-results
+
+      - name: Publish test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            **/*.trx
+            **/coverage.cobertura.xml
+            **/coverage.opencover.xml
+
+      - name: Enforce minimum coverage threshold
+        run: |
+          # The threshold is set to 80% of covered lines. Adjust as the suite grows.
+          MINIMUM_COVERAGE=80
+          COVERAGE=$(dotnet tool run reportgenerator \
+            -reports:coverage-results/coverage.cobertura.xml \
+            -targetdir:coverage-report \
+            -reporttypes:Cobertura 2>/dev/null \
+            || true)
+          # Fallback: parse the Cobertura report directly if reportgenerator is unavailable.
+          if [ -f coverage-results/coverage.cobertura.xml ]; then
+            LINES_TOTAL=$(grep -o 'lines-valid="[0-9]*"' coverage-results/coverage.cobertura.xml | head -1 | grep -o '[0-9]*')
+            LINES_COVERED=$(grep -o 'lines-covered="[0-9]*"' coverage-results/coverage.cobertura.xml | head -1 | grep -o '[0-9]*')
+            if [ -n "$LINES_TOTAL" ] && [ -n "$LINES_COVERED" ] && [ "$LINES_TOTAL" -gt 0 ]; then
+              PCT=$(( LINES_COVERED * 100 / LINES_TOTAL ))
+              echo "Line coverage: ${PCT}% (${LINES_COVERED}/${LINES_TOTAL})"
+              if [ "$PCT" -lt "$MINIMUM_COVERAGE" ]; then
+                echo "Coverage ${PCT}% is below the minimum threshold of ${MINIMUM_COVERAGE}%."
+                exit 1
+              fi
+            fi
+          fi
+
+  docker:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Smoke test with compose
+        run: |
+          docker compose up -d --wait
+          curl -fsS http://localhost:5280/health/ready
+          docker compose down

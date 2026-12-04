@@ -1,0 +1,176 @@
+@page "/editemployee/{Id}"
+@page "/editemployee"
+@attribute [Authorize]
+@inherits EditEmployeeBase
+
+<PageTitle>@(IsCreateMode ? L_AddEmployee : L_EditEmployee)</PageTitle>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="">@L_Home</a></li>
+        <li class="breadcrumb-item"><a href="EmployeeList">@L_EmployeeList</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@(IsCreateMode ? L_AddEmployee : L_EditEmployee)</li>
+    </ol>
+</nav>
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(ErrorMessage) && Employee.EmployeeId == 0 && !IsCreateMode)
+{
+    <div class="alert alert-danger" role="alert">
+        <h2 class="h5 mb-2">@L_CannotOpen</h2>
+        <p class="mb-3">@ErrorMessage</p>
+        <a href="EmployeeList" class="btn btn-primary btn-sm">@L_BackToList</a>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h1 class="h3 mb-0">@(IsCreateMode ? L_AddEmployee : L_EditEmployee)</h1>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+                    {
+                        <div class="alert alert-success" role="status">@SuccessMessage</div>
+                    }
+
+                    <EditForm Model="@Employee" OnValidSubmit="HandleValidSubmitAsync">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="row mb-4 align-items-center photo-upload-box p-3 rounded border bg-light">
+                            <div class="col-sm-3 text-center mb-3 mb-sm-0">
+                                <img src="@DisplayedPhotoUrl"
+                                     onerror="this.onerror=null;this.src='images/avatar-default.svg';"
+                                     alt="@L_PhotoPreviewAlt"
+                                     class="edit-photo-preview" />
+                            </div>
+                            <div class="col-sm-9">
+                                <h2 class="h6 mb-1">@L_ProfilePhoto</h2>
+                                <p class="text-muted small mb-2">@L_AllowedFormats</p>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <label for="photoUpload" class="btn btn-outline-primary btn-sm mb-0" aria-label="@(HasCustomOrStagedPhoto ? L_ReplacePhoto : L_SelectPhoto)">
+                                        @(HasCustomOrStagedPhoto ? L_ReplacePhoto : L_SelectPhoto)
+                                    </label>
+                                    <InputFile id="photoUpload"
+                                               class="visually-hidden"
+                                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                               OnChange="HandlePhotoSelectedAsync"
+                                               aria-label="@L_PhotoUploadLabel" />
+
+                                    @if (HasStagedPhoto)
+                                    {
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="CancelStagedPhoto" aria-label="@L_RevertSelection">
+                                            @L_RevertSelection
+                                        </button>
+                                    }
+
+                                    @if (HasCustomOrStagedPhoto)
+                                    {
+                                        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="RemovePhoto" aria-label="@L_RemovePhoto">
+                                            @L_RemovePhoto
+                                        </button>
+                                    }
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(PhotoErrorMessage))
+                                {
+                                    <div class="text-danger small mt-2" role="alert">@PhotoErrorMessage</div>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(PhotoFeedbackMessage))
+                                {
+                                    <div class="text-success small mt-2" role="status">@PhotoFeedbackMessage</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="firstName" class="col-sm-3 col-form-label">@L_FirstName</label>
+                            <div class="col-sm-9">
+                                <InputText id="firstName" class="form-control" placeholder="@L_FirstName"
+                                           @bind-Value="Employee.FirstName" />
+                                <ValidationMessage For="@(() => Employee.FirstName)" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="lastName" class="col-sm-3 col-form-label">@L_LastName</label>
+                            <div class="col-sm-9">
+                                <InputText id="lastName" class="form-control" placeholder="@L_LastName"
+                                           @bind-Value="Employee.LastName" />
+                                <ValidationMessage For="@(() => Employee.LastName)" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="email" class="col-sm-3 col-form-label">@L_Email</label>
+                            <div class="col-sm-9">
+                                <InputText id="email" type="email" class="form-control" placeholder="@L_Email"
+                                           @bind-Value="Employee.Email" />
+                                <ValidationMessage For="@(() => Employee.Email)" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="dateOfBirth" class="col-sm-3 col-form-label">@L_DateOfBirth</label>
+                            <div class="col-sm-9">
+                                <InputDate id="dateOfBirth" class="form-control"
+                                           @bind-Value="Employee.DateOfBirth" />
+                                <ValidationMessage For="@(() => Employee.DateOfBirth)" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label for="gender" class="col-sm-3 col-form-label">@L_Gender</label>
+                            <div class="col-sm-9">
+                                <InputSelect id="gender" class="form-select" @bind-Value="Employee.Gender">
+                                    @foreach (var gender in Enum.GetValues<Gender>())
+                                    {
+                                        <option value="@gender">@gender</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Employee.Gender)" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <label for="department" class="col-sm-3 col-form-label">@L_Department</label>
+                            <div class="col-sm-9">
+                                <InputSelect id="department" class="form-select" @bind-Value="Employee.DepartmentId">
+                                    <option value="0">@L_SelectDepartment</option>
+                                    @foreach (var dept in Departments)
+                                    {
+                                        <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Employee.DepartmentId)" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" disabled="@IsSubmitting" @onclick="Cancel" aria-label="@L_Cancel">
+                                @L_Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary" disabled="@IsSubmitting" aria-label="@(IsSubmitting ? L_Saving : L_Save)">
+                                @(IsSubmitting ? L_Saving : L_Save)
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}

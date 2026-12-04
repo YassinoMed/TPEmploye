@@ -1,0 +1,70 @@
+@inject IJSRuntime JS
+
+@if (IsVisible)
+{
+    <div class="modal-backdrop-custom"
+         @ref="_dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="@_titleId"
+         aria-describedby="@_descriptionId"
+         tabindex="-1">
+        <div class="modal-dialog-custom card shadow-lg">
+            <div class="card-header @HeaderClass">
+                <h2 id="@_titleId" class="h5 mb-0">@Title</h2>
+            </div>
+            <div id="@_descriptionId" class="card-body">
+                @ChildContent
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                <button type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-modal-cancel
+                        disabled="@IsBusy"
+                        @onclick="OnCancel">
+                    @CancelText
+                </button>
+                <button type="button"
+                        class="btn @ConfirmButtonClass btn-sm"
+                        disabled="@IsBusy"
+                        @onclick="OnConfirm">
+                    @(IsBusy ? BusyText : ConfirmText)
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string CancelText { get; set; } = "Cancel";
+    [Parameter] public string ConfirmText { get; set; } = "Confirm";
+    [Parameter] public string BusyText { get; set; } = "Working...";
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string HeaderClass { get; set; } = "bg-danger text-white";
+    [Parameter] public string ConfirmButtonClass { get; set; } = "btn-danger";
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+
+    private readonly string _dialogId = $"modal-{Guid.NewGuid():N}";
+    private readonly string _titleId = $"modal-title-{Guid.NewGuid():N}";
+    private readonly string _descriptionId = $"modal-desc-{Guid.NewGuid():N}";
+    private ElementReference _dialog;
+    private bool _wasVisible;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsVisible && !_wasVisible)
+        {
+            _wasVisible = true;
+            await JS.InvokeVoidAsync("modalA11y.open", _dialogId, _dialog);
+        }
+        else if (!IsVisible && _wasVisible)
+        {
+            _wasVisible = false;
+            await JS.InvokeVoidAsync("modalA11y.close", _dialogId);
+        }
+    }
+}

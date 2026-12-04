@@ -1,0 +1,99 @@
+@page "/EmployeeDetails/{Id}"
+@page "/EmployeeDetails"
+@attribute [Authorize]
+@inherits EmployeeDetailsBase
+
+<PageTitle>@L_EmployeeDetails</PageTitle>
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="">@L_Home</a></li>
+        <li class="breadcrumb-item"><a href="EmployeeList">@L_EmployeeList</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@L_Details</li>
+    </ol>
+</nav>
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        <h2 class="h5 mb-2">@L_UnableToDisplay</h2>
+        <p class="mb-3">@ErrorMessage</p>
+        <div class="d-flex gap-2">
+            <a href="EmployeeList" class="btn btn-primary btn-sm">@L_BackToList</a>
+            <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="LoadEmployeeAsync">@L_Retry</button>
+        </div>
+    </div>
+}
+else if (Employee != null)
+{
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+                    <h1 class="h3 mb-0 text-truncate">@Employee.FirstName @Employee.LastName</h1>
+                    <span class="badge bg-info text-dark fs-6 flex-shrink-0">
+                        @(Employee.Department?.DepartmentName ?? L_Unassigned)
+                    </span>
+                </div>
+                <div class="card-body text-center">
+                    <img class="employee-details-photo-circle mb-2"
+                         src="@EmployeeService.ResolvePhotoUrl(Employee.PhotoPath)"
+                         onerror="this.onerror=null;this.src='images/avatar-default.svg';"
+                         alt="@($"{Employee.FirstName} {Employee.LastName}")" />
+                    <p class="text-muted small mb-3">@Employee.Email</p>
+
+                    <dl class="row text-start mt-3 mx-auto" style="max-width: 32rem;">
+                        <dt class="col-sm-5">@L_EmployeeId</dt>
+                        <dd class="col-sm-7">@Employee.EmployeeId</dd>
+
+                        <dt class="col-sm-5">@L_FirstName</dt>
+                        <dd class="col-sm-7">@Employee.FirstName</dd>
+
+                        <dt class="col-sm-5">@L_LastName</dt>
+                        <dd class="col-sm-7">@Employee.LastName</dd>
+
+                        <dt class="col-sm-5">@L_Email</dt>
+                        <dd class="col-sm-7">@Employee.Email</dd>
+
+                        <dt class="col-sm-5">@L_DateOfBirth</dt>
+                        <dd class="col-sm-7">@Employee.DateOfBirth.ToString("yyyy-MM-dd")</dd>
+
+                        <dt class="col-sm-5">@L_Gender</dt>
+                        <dd class="col-sm-7">@Employee.Gender</dd>
+
+                        <dt class="col-sm-5">@L_Department</dt>
+                        <dd class="col-sm-7">@(Employee.Department?.DepartmentName ?? L_Unassigned)</dd>
+                    </dl>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-center gap-2 flex-wrap">
+                    <a href="EmployeeList" class="btn btn-secondary">@L_Back</a>
+                    <a href="@($"editemployee/{Employee.EmployeeId}")" class="btn btn-primary">@L_Edit</a>
+                    <button type="button" class="btn btn-danger" @onclick="ShowDeleteConfirmation">@L_Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ConfirmDeleteVisible && Employee != null)
+{
+    <ConfirmDialog IsVisible="true"
+                   Title="@L_ConfirmDeletion"
+                   CancelText="@L_Cancel"
+                   ConfirmText="@L_ConfirmDelete"
+                   BusyText="@L_Deleting"
+                   IsBusy="IsDeleting"
+                   OnCancel="CancelDelete"
+                   OnConfirm="ConfirmDeleteAsync">
+        <p class="mb-0">
+            @string.Format(L_DeleteQuestion, $"{Employee.FirstName} {Employee.LastName}")
+        </p>
+    </ConfirmDialog>
+}

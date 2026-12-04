@@ -1,0 +1,182 @@
+@page "/DepartmentList"
+@attribute [Authorize]
+@inherits DepartmentListBase
+
+<PageTitle>@L_DepartmentList</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@L_DepartmentList</h1>
+        <p class="text-muted mb-0">@L_ManageDepartments</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportDepartmentsAsync(ExportFormats.Csv)">
+            <span class="oi oi-cloud-download me-1" aria-hidden="true"></span> @L_ExportCsv
+        </button>
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportDepartmentsAsync(ExportFormats.Xlsx)">
+            <span class="oi oi-spreadsheet me-1" aria-hidden="true"></span> @L_ExportExcel
+        </button>
+        <button type="button" class="btn btn-outline-success" disabled="@IsExporting" @onclick="() => ExportDepartmentsAsync(ExportFormats.Pdf)">
+            <span class="oi oi-document me-1" aria-hidden="true"></span> @L_ExportPdf
+        </button>
+        <a href="editdepartment" class="btn btn-primary">
+            <span class="oi oi-plus me-1" aria-hidden="true"></span> @L_AddDepartment
+        </a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @SuccessMessage
+        <button type="button" class="btn-close" aria-label="@L_Cancel" @onclick="ClearMessages"></button>
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2" role="alert">
+        <span>@ErrorMessage</span>
+        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="LoadDepartmentsAsync">@L_Retry</button>
+    </div>
+}
+
+@if (IsLoading)
+{
+    <div class="d-flex align-items-center gap-2 py-5 justify-content-center" role="status" aria-live="polite">
+        <div class="spinner-border text-primary" aria-hidden="true"></div>
+        <span>@L_Loading</span>
+    </div>
+}
+else if (Departments.Count == 0 && string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="card text-center py-5 shadow-sm">
+        <div class="card-body">
+            <h2 class="h5">@L_NoDepartments</h2>
+            <p class="text-muted">@L_EmptyDirectory</p>
+            <a href="editdepartment" class="btn btn-primary">@L_AddFirstDepartment</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-5">
+                    <label class="form-label visually-hidden">@L_Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><span class="oi oi-magnifying-glass" aria-hidden="true"></span></span>
+                        <input type="text" class="form-control" placeholder="@L_Search"
+                               value="@SearchTerm" @oninput="OnSearchInput" />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label visually-hidden">@L_SortBy</label>
+                    <select class="form-select" aria-label="@L_SortBy" @onchange="OnSortChanged">
+                        <option value="name" selected="@(SortBy == "name")">@L_SortNameAsc</option>
+                        <option value="name_desc" selected="@(SortBy == "name_desc")">@L_SortNameDesc</option>
+                        <option value="count" selected="@(SortBy == "count")">@L_SortCountAsc</option>
+                        <option value="count_desc" selected="@(SortBy == "count_desc")">@L_SortCountDesc</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label visually-hidden">@L_ItemsPerPage</label>
+                    <select class="form-select" aria-label="@L_ItemsPerPage" @onchange="OnPageSizeChanged">
+                        @foreach (var size in new[] { 6, 12, 24, 48 })
+                        {
+                            <option value="@size" selected="@(PageSize == size)">@size</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-center">
+                    <span class="text-muted small">@TotalCount @L_Employees</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TotalCount == 0)
+    {
+        <div class="alert alert-info" role="status">@L_NoDepartments</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 row-cols-xl-4 g-4">
+            @foreach (var department in PagedDepartments)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm department-card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h2 class="h5 mb-0">@department.DepartmentName</h2>
+                            <span class="badge bg-secondary">#@department.DepartmentId</span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <p class="text-muted small mb-2">
+                                <span class="oi oi-people me-1" aria-hidden="true"></span>
+                                @department.EmployeeCount @L_Employees
+                            </p>
+                            <div class="d-grid gap-2 mt-auto">
+                                <a href="@($"DepartmentDetails/{department.DepartmentId}")"
+                                   class="btn btn-primary btn-sm"
+                                   aria-label="@($"{L_View} {department.DepartmentName}")">@L_View</a>
+                                <a href="@($"editdepartment/{department.DepartmentId}")"
+                                   class="btn btn-outline-primary btn-sm"
+                                   aria-label="@($"{L_Edit} {department.DepartmentName}")">@L_Edit</a>
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        aria-label="@($"{L_Delete} {department.DepartmentName}")"
+                                        @onclick="() => RequestDelete(department)">
+                                    @L_Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (TotalPages > 1)
+        {
+            <nav aria-label="Department pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(PageNumber > 1 ? null : "disabled")">
+                        <a class="page-link" href="#" @onclick:preventDefault="true"
+                           @onclick="() => OnPageChanged(PageNumber - 1)">@L_Previous</a>
+                    </li>
+
+                    @for (var i = 1; i <= TotalPages; i++)
+                    {
+                        var pageNumber = i;
+                        <li class="page-item @(PageNumber == pageNumber ? "active" : null)">
+                            <a class="page-link" href="#" @onclick:preventDefault="true"
+                               @onclick="() => OnPageChanged(pageNumber)">@pageNumber</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(PageNumber < TotalPages ? null : "disabled")">
+                        <a class="page-link" href="#" @onclick:preventDefault="true"
+                           @onclick="() => OnPageChanged(PageNumber + 1)">@L_Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+}
+
+@if (DepartmentPendingDelete != null)
+{
+    <ConfirmDialog IsVisible="true"
+                   Title="@L_ConfirmDeletion"
+                   CancelText="@L_Cancel"
+                   ConfirmText="@L_ConfirmDelete"
+                   BusyText="@L_Deleting"
+                   IsBusy="IsDeleting"
+                   OnCancel="CancelDelete"
+                   OnConfirm="ConfirmDeleteAsync">
+        <p class="mb-0">
+            @L_AreYouSure
+            <strong>@DepartmentPendingDelete.DepartmentName</strong>?
+        </p>
+    </ConfirmDialog>
+}

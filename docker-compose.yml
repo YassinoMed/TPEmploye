@@ -1,0 +1,129 @@
+name: employee-management
+
+services:
+  # Generates the self-signed certificate shared by the API and the reverse
+  # proxy. The container exits as soon as the certificate is written.
+  certificates:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.tools
+    image: employee-management-tools:local
+    container_name: employee-management-certificates
+    environment:
+      CERT_DIR: /app/certs
+      CERT_NAME: employee-management
+      CERT_CN: localhost
+      CERT_DAYS: "825"
+    volumes:
+      - certs:/app/certs
+    command: ["/opt/scripts/generate-certificates.sh"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: EmployeeManagement.Api/Dockerfile
+    image: employee-management-api:local
+    container_name: employee-management-api
+    depends_on:
+      certificates:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # The plain HTTP endpoint only redirects to TLS.
+      ASPNETCORE_URLS: "http://+:8080;https://+:8443"
+      Kestrel__Certificates__Default__Path: /app/certs/employee-management.pfx
+      ConnectionStrings__DefaultConnection: "Data Source=/app/data/employee_management.db"
+      Jwt__Key: "${JWT_KEY:-ChangeThisJwtSecretKeyBeforeGoingToProduction!!}"
+      Jwt__Issuer: "EmployeeManagementApi"
+      Jwt__Audience: "EmployeeManagementClient"
+      Jwt__AccessTokenMinutes: "15"
+      Jwt__RefreshTokenDays: "7"
+      Cors__AllowedOrigins: "${CORS_ALLOWED_ORIGINS:-https://localhost:7443,http://localhost:5281}"
+      # Mot de passe du compte administrateur initial : à remplacer en production.
+      Seed__AdminPassword: "${SEED_ADMIN_PASSWORD:-Admin123!}"
+      # Compte de démonstration facultatif : rien n'est affiché par défaut.
+      DemoCredentials__Enabled: "${DEMO_CREDENTIALS_ENABLED:-false}"
+      DemoCredentials__Username: "${DEMO_CREDENTIALS_USERNAME:-}"
+      DemoCredentials__Password: "${DEMO_CREDENTIALS_PASSWORD:-}"
+      # Relais SMTP pour les e-mails transactionnels (vérification de compte,
+      # réinitialisation de mot de passe). Les valeurs proviennent du fichier
+      # .env local, jamais versionné. Sans MAIL_HOST, l'API écrit les messages
+      # dans l'outbox fichier au lieu de contacter un serveur.
+      APP_NAME: "${APP_NAME:-Employee Management}"
+      MAIL_MAILER: "${MAIL_MAILER:-smtp}"
+      MAIL_SCHEME: "${MAIL_SCHEME:-null}"
+      MAIL_HOST: "${MAIL_HOST:-}"
+      MAIL_PORT: "${MAIL_PORT:-587}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
+      MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-}"
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-Employee Management}"
+    ports:
+      - "5280:8080"
+      - "8443:8443"
+    volumes:
+      - api-data:/app/data
+      - api-uploads:/app/wwwroot/uploads/employees
+      - api-logs:/app/logs
+      - certs:/app/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSk https://localhost:8443/health/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: EmployeeManagement.Web/Dockerfile
+    image: employee-management-web:local
+    container_name: employee-management-web
+    depends_on:
+      certificates:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    environment:
+      API_BASE_URL: "https://localhost:8443/"
+      # Le bloc d'identifiants de démonstration n'est injecté que si l'opérateur
+      # l'active explicitement.
+      DEMO_CREDENTIALS_ENABLED: "${DEMO_CREDENTIALS_ENABLED:-false}"
+      DEMO_CREDENTIALS_USERNAME: "${DEMO_CREDENTIALS_USERNAME:-}"
+      DEMO_CREDENTIALS_PASSWORD: "${DEMO_CREDENTIALS_PASSWORD:-}"
+    ports:
+      - "5281:80"
+      - "7443:443"
+    volumes:
+      - certs:/etc/nginx/certs:ro
+    restart: unless-stopped
+
+  # Periodic backup of the SQLite database (SQLite ".backup" + retention).
+  backup:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.tools
+    image: employee-management-tools:local
+    container_name: employee-management-backup
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DB_PATH: /app/data/employee_management.db
+      BACKUP_DIR: /app/backups
+      RETENTION_DAYS: "14"
+      INTERVAL_SECONDS: "86400"
+    volumes:
+      - api-data:/app/data
+      - api-backups:/app/backups
+    command: ["/opt/scripts/backup-loop.sh"]
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  api-uploads:
+  api-logs:
+  api-backups:
+  certs:

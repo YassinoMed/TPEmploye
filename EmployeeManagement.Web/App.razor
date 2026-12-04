@@ -1,0 +1,36 @@
+@inject ILocalizationService Localizer
+
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <PageTitle>@L_PageNotFound</PageTitle>
+                <div class="alert alert-warning mt-4" role="alert">
+                    <h4 class="alert-heading">@L_PageNotFound</h4>
+                    <p>@L_NotFoundMessage</p>
+                    <a href="login" class="btn btn-primary btn-sm">@L_GoToLogin</a>
+                </div>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
+
+@code {
+    private string L_PageNotFound = "Page not found";
+    private string L_NotFoundMessage = "Sorry, there is nothing at this address.";
+    private string L_GoToLogin = "Go to Login";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Page not found", "Sorry, there is nothing at this address.", "Go to Login");
+
+        L_PageNotFound = strings["Page not found"];
+        L_NotFoundMessage = strings["Sorry, there is nothing at this address."];
+        L_GoToLogin = strings["Go to Login"];
+    }
+}

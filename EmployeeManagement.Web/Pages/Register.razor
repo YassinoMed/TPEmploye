@@ -1,0 +1,191 @@
+@page "/register"
+@attribute [AllowAnonymous]
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject ILocalizationService Localizer
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-primary text-white">
+                <h1 class="h4 mb-0">@L_Register</h1>
+            </div>
+            <div class="card-body">
+                @if (_registrationCompleted)
+                {
+                    <div class="alert alert-success" role="status">
+                        @L_VerificationSent
+                    </div>
+                    <div class="d-grid">
+                        <a href="login" class="btn btn-primary">@L_BackToLogin</a>
+                    </div>
+                }
+                else
+                {
+                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @ErrorMessage
+                        </div>
+                    }
+
+                    <EditForm Model="_model" OnValidSubmit="HandleRegisterAsync">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger mb-3" />
+
+                        <div class="mb-3">
+                            <label class="form-label" for="registerUsername">@L_Username</label>
+                            <InputText id="registerUsername" class="form-control" @bind-Value="_model.Username"
+                                       autocomplete="username" />
+                            <ValidationMessage For="@(() => _model.Username)" />
+                            <div class="form-text">@L_UsernameHint</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="registerEmail">@L_Email</label>
+                            <InputText id="registerEmail" type="email" class="form-control" @bind-Value="_model.Email"
+                                       autocomplete="email" />
+                            <ValidationMessage For="@(() => _model.Email)" />
+                            <div class="form-text">@L_EmailHint</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="registerPassword">@L_Password</label>
+                            <InputText id="registerPassword" type="password" class="form-control"
+                                       @bind-Value="_model.Password" autocomplete="new-password" />
+                            <ValidationMessage For="@(() => _model.Password)" />
+                            <div class="form-text">@L_PasswordHint</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="registerConfirmPassword">@L_ConfirmPassword</label>
+                            <InputText id="registerConfirmPassword" type="password" class="form-control"
+                                       @bind-Value="_model.ConfirmPassword" autocomplete="new-password" />
+                            <ValidationMessage For="@(() => _model.ConfirmPassword)" />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" disabled="@_isRegistering">
+                                @(_isRegistering ? L_Registering : L_CreateAccount)
+                            </button>
+                            <a href="login" class="btn btn-outline-secondary">@L_BackToLogin</a>
+                        </div>
+                    </EditForm>
+
+                    <p class="mt-3 mb-0 text-muted small">@L_EmailVerificationNotice</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly RegisterModel _model = new();
+    private string? ErrorMessage;
+    private bool _isRegistering;
+    private bool _registrationCompleted;
+
+    private string L_PageTitle = "Create an account";
+    private string L_Register = "Create an account";
+    private string L_Registering = "Creating account...";
+    private string L_CreateAccount = "Create account";
+    private string L_Username = "Username";
+    private string L_UsernameHint = "3-50 characters: letters, digits, underscores or hyphens.";
+    private string L_Email = "Email";
+    private string L_EmailHint = "We will send a verification link to this address.";
+    private string L_Password = "Password";
+    private string L_PasswordHint = "8-100 characters with at least one letter and one digit.";
+    private string L_ConfirmPassword = "Confirm password";
+    private string L_BackToLogin = "Back to login";
+    private string L_EmailVerificationNotice = "You must verify your email address before signing in.";
+    private string L_VerificationSent = "Your account was created. Check your inbox and click the verification link to activate it.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Create an account - PageTitle", "Create an account", "Creating account...", "Create account",
+            "Username", "3-50 characters: letters, digits, underscores or hyphens.",
+            "Email", "We will send a verification link to this address.",
+            "Password", "8-100 characters with at least one letter and one digit.",
+            "Confirm password", "Back to login",
+            "You must verify your email address before signing in.",
+            "Your account was created. Check your inbox and click the verification link to activate it.");
+
+        L_PageTitle = strings["Create an account - PageTitle"];
+        L_Register = strings["Create an account"];
+        L_Registering = strings["Creating account..."];
+        L_CreateAccount = strings["Create account"];
+        L_Username = strings["Username"];
+        L_UsernameHint = strings["3-50 characters: letters, digits, underscores or hyphens."];
+        L_Email = strings["Email"];
+        L_EmailHint = strings["We will send a verification link to this address."];
+        L_Password = strings["Password"];
+        L_PasswordHint = strings["8-100 characters with at least one letter and one digit."];
+        L_ConfirmPassword = strings["Confirm password"];
+        L_BackToLogin = strings["Back to login"];
+        L_EmailVerificationNotice = strings["You must verify your email address before signing in."];
+        L_VerificationSent = strings["Your account was created. Check your inbox and click the verification link to activate it."];
+    }
+
+    private async Task HandleRegisterAsync()
+    {
+        ErrorMessage = null;
+
+        if (!string.Equals(_model.Password, _model.ConfirmPassword, StringComparison.Ordinal))
+        {
+            ErrorMessage = await Localizer.GetString("The passwords do not match.");
+            return;
+        }
+
+        _isRegistering = true;
+
+        try
+        {
+            var result = await AuthService.RegisterAsync(_model.Username, _model.Email, _model.Password);
+
+            if (!result.Success)
+            {
+                ErrorMessage = result.Error ?? await Localizer.GetString("Registration failed.");
+                return;
+            }
+
+            if (result.EmailVerificationRequired)
+            {
+                _registrationCompleted = true;
+                return;
+            }
+
+            NavigationManager.NavigateTo("/login?registered=1");
+        }
+        finally
+        {
+            _isRegistering = false;
+        }
+    }
+
+    private sealed class RegisterModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Username is required.")]
+        [System.ComponentModel.DataAnnotations.StringLength(50, MinimumLength = 3,
+            ErrorMessage = "Username must be between 3 and 50 characters.")]
+        public string Username { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email is required.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "The email address is not valid.")]
+        [System.ComponentModel.DataAnnotations.StringLength(254,
+            ErrorMessage = "Email must not exceed 254 characters.")]
+        public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Password is required.")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 8,
+            ErrorMessage = "Password must be between 8 and 100 characters.")]
+        public string Password { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Please confirm your password.")]
+        [System.ComponentModel.DataAnnotations.Compare(nameof(Password),
+            ErrorMessage = "The passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

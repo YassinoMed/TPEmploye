@@ -1,0 +1,230 @@
+@inject NavigationManager NavigationManager
+@inject IAuthService AuthService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject ILocalizationService LocalizationService
+@using EmployeeManagement.Web.Auth
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Employee Management</a>
+        <button type="button"
+                class="navbar-toggler"
+                title="@L_NavigationMenu"
+                aria-label="@L_NavigationMenu"
+                aria-expanded="@(_navMenuOpen ? "true" : "false")"
+                aria-controls="nav-menu"
+                @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div id="nav-menu" class="@NavMenuCssClass nav-scrollable">
+    <nav class="flex-column" aria-label="@L_MainNavigation">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="oi oi-home" aria-hidden="true"></span> @L_Home
+            </NavLink>
+        </div>
+
+        @if (_isAuthenticated)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="EmployeeList">
+                    <span class="oi oi-people" aria-hidden="true"></span> @L_EmployeeList
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="editemployee" Match="NavLinkMatch.All">
+                    <span class="oi oi-plus" aria-hidden="true"></span> @L_AddEmployee
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="EmployeeDetails" Match="NavLinkMatch.Prefix">
+                    <span class="oi oi-person" aria-hidden="true"></span> @L_EmployeeDetails
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="DepartmentList">
+                    <span class="oi oi-briefcase" aria-hidden="true"></span> @L_Departments
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="editdepartment" Match="NavLinkMatch.All">
+                    <span class="oi oi-plus" aria-hidden="true"></span> @L_AddDepartment
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="reports">
+                    <span class="oi oi-chart-bar" aria-hidden="true"></span> @L_Reports
+                </NavLink>
+            </div>
+            @if (_isAdmin)
+            {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="UserList">
+                        <span class="oi oi-account" aria-hidden="true"></span> @L_UserManagement
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="EmployeeTrash">
+                        <span class="oi oi-trash" aria-hidden="true"></span> @L_Trash
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="audit">
+                        <span class="oi oi-history" aria-hidden="true"></span> @L_AuditTrail
+                    </NavLink>
+                </div>
+            }
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="ChangePassword">
+                    <span class="oi oi-key" aria-hidden="true"></span> @L_ChangePassword
+                </NavLink>
+            </div>
+
+            <div class="nav-item px-3 mt-3 border-top pt-2">
+                <div class="d-flex align-items-center">
+                    <span class="oi oi-account login-icon me-2" aria-hidden="true"></span>
+                    <span class="text-white-50 small">@_username</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-light mt-2 w-100" @onclick="LogoutAsync">
+                    @L_Logout
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="nav-item px-3 mt-3 border-top pt-2">
+                <NavLink class="nav-link" href="login">
+                    <span class="oi oi-account-login" aria-hidden="true"></span> @L_Login
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="register">
+                    <span class="oi oi-plus" aria-hidden="true"></span> @L_Register
+                </NavLink>
+            </div>
+        }
+
+        <div class="nav-item px-3 mt-3 border-top pt-2">
+            <label class="form-label text-white-50 small" for="languageSelect">@L_Language</label>
+            <select id="languageSelect" class="form-select form-select-sm" @onchange="OnCultureChanged">
+                @foreach (var culture in _supportedCultures)
+                {
+                    var label = culture == "fr" ? "Français" : "English";
+                    <option value="@culture" selected="@(_currentCulture == culture)">@label</option>
+                }
+            </select>
+        </div>
+    </nav>
+</div>
+
+@code {
+    private bool _navMenuOpen;
+    private bool _isAuthenticated;
+    private bool _isAdmin;
+    private string _username = "User";
+    private string _currentCulture = "en";
+    private List<string> _supportedCultures = new();
+
+    private string L_Home = "Home";
+    private string L_EmployeeList = "Employee List";
+    private string L_AddEmployee = "Add Employee";
+    private string L_EmployeeDetails = "Employee Details";
+    private string L_Departments = "Departments";
+    private string L_AddDepartment = "Add Department";
+    private string L_Reports = "Reports";
+    private string L_Login = "Login";
+    private string L_Logout = "Logout";
+    private string L_Language = "Language";
+    private string L_MainNavigation = "Main navigation";
+    private string L_NavigationMenu = "Navigation menu";
+    private string L_User = "User";
+    private string L_UserManagement = "User Management";
+    private string L_ChangePassword = "Change Password";
+    private string L_Register = "Create an account";
+    private string L_Trash = "Trash";
+    private string L_AuditTrail = "Audit Trail";
+
+    private string? NavMenuCssClass => _navMenuOpen ? null : "collapse";
+
+    private void ToggleNavMenu()
+    {
+        _navMenuOpen = !_navMenuOpen;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLocalizedStringsAsync();
+        await RefreshAuthStateAsync();
+        await RefreshCultureAsync();
+    }
+
+    private async Task LoadLocalizedStringsAsync()
+    {
+        var strings = await LocalizationService.GetStrings(
+            "Home", "Employee List", "Add Employee", "Employee Details", "Departments",
+            "Add Department", "Reports", "Login", "Logout", "Language", "Main navigation",
+            "Navigation menu", "User", "User Management", "Change Password", "Create an account",
+            "Trash", "Audit Trail");
+
+        L_Home = strings["Home"];
+        L_EmployeeList = strings["Employee List"];
+        L_AddEmployee = strings["Add Employee"];
+        L_EmployeeDetails = strings["Employee Details"];
+        L_Departments = strings["Departments"];
+        L_AddDepartment = strings["Add Department"];
+        L_Reports = strings["Reports"];
+        L_Login = strings["Login"];
+        L_Logout = strings["Logout"];
+        L_Language = strings["Language"];
+        L_MainNavigation = strings["Main navigation"];
+        L_NavigationMenu = strings["Navigation menu"];
+        L_User = strings["User"];
+        L_UserManagement = strings["User Management"];
+        L_ChangePassword = strings["Change Password"];
+        L_Register = strings["Create an account"];
+        L_Trash = strings["Trash"];
+        L_AuditTrail = strings["Audit Trail"];
+    }
+
+    private async Task RefreshAuthStateAsync()
+    {
+        _isAuthenticated = await AuthService.IsAuthenticated();
+        _username = await AuthService.GetUsernameAsync() ?? L_User;
+        _isAdmin = string.Equals(
+            await AuthService.GetRoleAsync(),
+            "Admin",
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task RefreshCultureAsync()
+    {
+        _supportedCultures = (await LocalizationService.GetSupportedCulturesAsync()).ToList();
+        _currentCulture = await LocalizationService.GetCurrentCultureAsync();
+    }
+
+    private async Task OnCultureChanged(ChangeEventArgs e)
+    {
+        var culture = e.Value?.ToString() ?? "en";
+        await LocalizationService.SetCultureAsync(culture);
+        _currentCulture = culture;
+        NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthService.LogoutAsync();
+
+        if (AuthStateProvider is CustomAuthStateProvider customProvider)
+        {
+            customProvider.NotifyAuthenticationChanged();
+        }
+
+        _isAuthenticated = false;
+        _username = L_User;
+
+        NavigationManager.NavigateTo("/login", forceLoad: true);
+    }
+}

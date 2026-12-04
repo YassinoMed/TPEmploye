@@ -1,0 +1,151 @@
+@page "/"
+@inject IEmployeeService EmployeeService
+@inject IDepartmentService DepartmentService
+@inject ILocalizationService Localizer
+@inject IAuthService AuthService
+
+<PageTitle>@L_PageTitle</PageTitle>
+
+<div class="py-3">
+    <h1 class="mb-2">Employee Management</h1>
+    <p class="text-muted mb-4">@L_Subtitle</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small">@L_Employees</h6>
+                    <div class="display-6 fw-bold text-primary">@Counter(_employeeCount)</div>
+                    <p class="card-text text-muted small mt-2">@L_ActiveRecords</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-uppercase text-muted small">@L_Departments</h6>
+                    <div class="display-6 fw-bold text-success">@Counter(_departmentCount)</div>
+                    <p class="card-text text-muted small mt-2">@L_AvailableUnits</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="text-uppercase text-muted small">@L_QuickActions</h6>
+                        <p class="card-text text-muted small">@L_QuickActionsDescription</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        @if (_isAuthenticated)
+                        {
+                            <a href="EmployeeList" class="btn btn-primary btn-sm">@L_ViewEmployees</a>
+                            <a href="editemployee" class="btn btn-outline-primary btn-sm">@L_AddEmployee</a>
+                        }
+                        else
+                        {
+                            <a href="login" class="btn btn-primary btn-sm">@L_SignIn</a>
+                            <a href="register" class="btn btn-outline-primary btn-sm">@L_CreateAccount</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!_isAuthenticated)
+    {
+        <div class="alert alert-info d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2" role="status">
+            <span>@L_SignInHint</span>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(_errorMessage))
+    {
+        <div class="alert alert-warning" role="alert">
+            @_errorMessage
+        </div>
+    }
+</div>
+
+@code {
+    private bool _isLoading = true;
+    private bool _isAuthenticated;
+    private int _employeeCount;
+    private int _departmentCount;
+    private string? _errorMessage;
+
+    private string L_PageTitle = "Home - Employee Management";
+    private string L_Subtitle = "Blazor WebAssembly client connected to the ASP.NET Core REST API and SQLite database.";
+    private string L_Employees = "Employees";
+    private string L_ActiveRecords = "Active records stored in SQLite.";
+    private string L_Departments = "Departments";
+    private string L_AvailableUnits = "Available organizational units.";
+    private string L_QuickActions = "Quick Actions";
+    private string L_QuickActionsDescription = "Browse, inspect, edit, or register employees.";
+    private string L_ViewEmployees = "View Employees";
+    private string L_AddEmployee = "Add Employee";
+    private string L_SignIn = "Sign In";
+    private string L_CreateAccount = "Create an account";
+    private string L_SignInHint = "Sign in to view the directory statistics.";
+
+    /// <summary>
+    /// Renders the counter. An anonymous visitor gets a placeholder instead of
+    /// a number: the statistics endpoints are protected, so requesting them
+    /// without a session would only produce 401 responses.
+    /// </summary>
+    private string Counter(int value) => _isLoading ? "..." : (_isAuthenticated ? value.ToString() : "—");
+
+    protected override async Task OnInitializedAsync()
+    {
+        var strings = await Localizer.GetStrings(
+            "Home - PageTitle",
+            "Blazor WebAssembly client connected to the ASP.NET Core REST API and SQLite database.",
+            "Employees", "Active records stored in SQLite.", "Departments",
+            "Available organizational units.", "Quick Actions",
+            "Browse, inspect, edit, or register employees.", "View Employees", "Add Employee",
+            "Sign In", "Create an account", "Sign in to view the directory statistics.");
+
+        L_PageTitle = strings["Home - PageTitle"];
+        L_Subtitle = strings["Blazor WebAssembly client connected to the ASP.NET Core REST API and SQLite database."];
+        L_Employees = strings["Employees"];
+        L_ActiveRecords = strings["Active records stored in SQLite."];
+        L_Departments = strings["Departments"];
+        L_AvailableUnits = strings["Available organizational units."];
+        L_QuickActions = strings["Quick Actions"];
+        L_QuickActionsDescription = strings["Browse, inspect, edit, or register employees."];
+        L_ViewEmployees = strings["View Employees"];
+        L_AddEmployee = strings["Add Employee"];
+        L_SignIn = strings["Sign In"];
+        L_CreateAccount = strings["Create an account"];
+        L_SignInHint = strings["Sign in to view the directory statistics."];
+
+        // The landing page is public: the counters must only be requested when
+        // a session exists, otherwise the API answers 401 and the interceptor
+        // bounces the visitor to the login page.
+        _isAuthenticated = await AuthService.IsAuthenticated();
+        if (!_isAuthenticated)
+        {
+            _isLoading = false;
+            return;
+        }
+
+        try
+        {
+            var employeesTask = EmployeeService.GetEmployees(new EmployeeQueryParameters());
+            var departmentsTask = DepartmentService.GetDepartments();
+            await Task.WhenAll(employeesTask, departmentsTask);
+
+            _employeeCount = (await employeesTask).TotalCount;
+            _departmentCount = (await departmentsTask).Count();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = await Localizer.GetString("Could not reach the backend API: {0}", ex.Message);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}
