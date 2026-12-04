@@ -21,7 +21,11 @@ fs.mkdirSync(qaOutboxDirectory, { recursive: true });
 process.env.E2E_OUTBOX_DIRECTORY = qaOutboxDirectory;
 
 const apiCommand = [
+  `ASPNETCORE_ENVIRONMENT=Testing ConnectionStrings__DefaultConnection="Data Source=${qaDatabase}" Email__OutboxDirectory=${qaOutboxDirectory}`,
   'dotnet run --project EmployeeManagement.Api/EmployeeManagement.Api.csproj',
+  // launchSettings.json force Development et recharge .env : sans ce drapeau,
+  // l'environnement Testing du préfixe ci-dessus est écrasé.
+  '--no-launch-profile',
   `--urls ${apiBaseUrl}`,
 ].join(' ');
 
@@ -55,11 +59,12 @@ export default defineConfig({
       // Toujours redémarré : base dédiée + environnement Testing (rate limiter
       // auth désactivé, pas de relais SMTP, outbox fichier).
       reuseExistingServer: false,
-      env: {
-        ASPNETCORE_ENVIRONMENT: 'Testing',
-        Email__OutboxDirectory: qaOutboxDirectory,
-        ConnectionStrings__DefaultConnection: `Data Source=${qaDatabase}`,
-      },
+      // Le taux de requêtes auth est désactivé (environnement Testing), l'outbox
+      // fichier reçoit les e-mails (pas de relais SMTP) et la base dédiée est
+      // fournie via la connexion inline ci-dessus (toute la configuration passe
+      // par la commande, Playwright ne propageant pas toujours `env` de façon
+      // fiable).
+      env: {},
       timeout: 240_000,
       stdout: 'pipe',
       stderr: 'pipe',

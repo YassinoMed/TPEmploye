@@ -31,7 +31,11 @@ fs.mkdirSync(e2eOutboxDirectory, { recursive: true });
 process.env.E2E_OUTBOX_DIRECTORY = e2eOutboxDirectory;
 
 const apiCommand = [
+  `ASPNETCORE_ENVIRONMENT=Testing ConnectionStrings__DefaultConnection="Data Source=${e2eDatabase}" Email__OutboxDirectory=${e2eOutboxDirectory}`,
   'dotnet run --project EmployeeManagement.Api/EmployeeManagement.Api.csproj',
+  // launchSettings.json force Development et recharge .env : sans ce drapeau,
+  // l'environnement Testing du préfixe ci-dessus est écrasé.
+  '--no-launch-profile',
   `--urls ${apiBaseUrl}`,
 ].join(' ');
 
@@ -86,11 +90,10 @@ export default defineConfig({
       // The environment also keeps the `.env` file out of the run, so no real
       // SMTP relay is contacted and the emails land in the local outbox.
       reuseExistingServer: false,
-      env: {
-        ASPNETCORE_ENVIRONMENT: 'Testing',
-        Email__OutboxDirectory: e2eOutboxDirectory,
-        ConnectionStrings__DefaultConnection: `Data Source=${e2eDatabase}`,
-      },
+      // Le taux de requêtes auth est désactivé (environnement Testing), l'outbox
+      // fichier reçoit les e-mails (pas de relais SMTP) et la base dédiée est
+      // fournie via la connexion inline ci-dessus.
+      env: {},
       timeout: 240_000,
       stdout: 'pipe',
       stderr: 'pipe',
